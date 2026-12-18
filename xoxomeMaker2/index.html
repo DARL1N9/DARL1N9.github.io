@@ -135,7 +135,7 @@ button:disabled{opacity:.4;cursor:default}
 <ul><li>12.24 배포</li></ul>
 </details></div></section></div>
 <div class="top" id="top">
-<div class="bt"><button id="un" title="뒤로 (Ctrl+Z)" disabled>‹ 뒤로</button><button id="re" title="앞으로 (Ctrl+Shift+Z)" disabled>앞으로 ›</button><span class="zm"><button id="zo" title="축소">－</button><button id="zp" title="클릭하면 100%로">100%</button><button id="zi" title="확대">＋</button><button id="rs" title="미리보기 크기를 100%로 되돌립니다">초기화</button></span><button id="del">− 마지막 인원 삭제</button><button id="add">＋ 인원 추가</button><div class="gd"><button type="button" id="gb">사용 설명서</button><div class="tip" role="tooltip"><ol><li>미리보기에서 텍스트를 클릭하면 바로 수정 가능</li><li>빈 이미지 칸을 누르면 이미지 추가</li><li>이미지는 <b>드래그로 이동, 휠로 확대/축소</b></li><li>시트를 클릭하면 해당 캐릭터의 편집 기능이 활성화됩니다.</li><li>인원이 늘면 옆으로 스크롤해 주세요!</li><li>'의상', '표정', '참고' 항목 라벨명을 변경할 수 있습니다.</li></ol></div></div></div>
+<div class="bt"><button id="un" title="뒤로 (Ctrl+Z)" disabled>‹ 뒤로</button><button id="re" title="앞으로 (Ctrl+Shift+Z)" disabled>앞으로 ›</button><span class="zm"><button id="zo" title="축소">－</button><button id="zp" title="클릭하면 100%로">100%</button><button id="zi" title="확대">＋</button><button id="rs" title="미리보기 크기를 100%로 되돌립니다">초기화</button></span><button id="del">− 마지막 인원 삭제</button><button id="add">＋ 인원 추가</button><div class="gd"><button type="button" id="gb">사용 설명서</button><div class="tip" role="tooltip"><ol><li>미리보기에서 텍스트를 클릭하면 바로 수정 가능</li><li>빈 이미지 칸을 누르면 이미지 추가</li><li>이미지는 <b>드래그로 이동, 휠로 확대/축소</b></li><li>시트를 클릭하면 해당 캐릭터의 편집 기능이 활성화됩니다.</li><li>인원이 늘면 옆으로 스크롤해 주세요!</li><li>이름 글자색의 세 번째 옵션을 선택하면 원하는 색을 선택할 수 있습니다.</li><li>'의상', '표정', '참고' 항목 라벨명을 변경할 수 있습니다.</li></ol></div></div></div>
 </div>
 <main class="main">
 <div class="pv" id="pv"><div id="wrap"><div id="sc"><div id="stage"></div></div></div></div>
@@ -368,9 +368,10 @@ return api;
 }
 
 /* 레이아웃: 미리보기 배율은 1인 기준으로 고정 */
+var BH=0;
 function fit(){
 var ap0=document.querySelector('.app');ap0.style.width='';
-var w=(pv.parentNode.clientWidth-2)||1750;K=Math.max(Math.min(w/SW,.42),Math.min(.3,w/1750));if(SW===1750&&SH===2100&&window.innerWidth>900){var sh0=(document.querySelector('.side')||{}).offsetHeight||0;if(sh0>200)K=Math.min(w/SW,(sh0-2)/SH)}var K0=Math.min(1,Math.max(.1,K));K=Math.min(1.2,Math.max(.1,K0*Z));var bw=SW*K0<w?SW*K0+2:0;pv.style.width=bw?bw+'px':'';pv.style.height=Z===1?'':(SH*K0+2+(SW*K0>w+1?16:0))+'px';$('top').style.width=pv.style.width;
+var w=(pv.parentNode.clientWidth-2)||1750;K=Math.max(Math.min(w/SW,.42),Math.min(.3,w/1750));if(SW===1750&&SH===2100&&window.innerWidth>900){var sh0=BH||(document.querySelector('.side')||{}).offsetHeight||0;if(sh0>200)K=Math.min(w/SW,(sh0-2)/SH)}var K0=Math.min(1,Math.max(.1,K));K=Math.min(1.2,Math.max(.1,K0*Z));var bw=SW*K0<w?SW*K0+2:0;pv.style.width=bw?bw+'px':'';pv.style.height=Z===1?'':(SH*K0+2+(SW*K0>w+1?16:0))+'px';$('top').style.width=pv.style.width;
 if(pv.style.width&&window.innerWidth>900){var tw=(16+340+16+parseFloat(pv.style.width)+16)+'px';ap0.style.width=tw}
 $('sc').style.transform='scale('+K+')';
 $('wrap').style.width=(SW*K)+'px';$('wrap').style.height=(SH*K)+'px';
@@ -426,7 +427,7 @@ e.preventDefault();if(k==='y'||e.shiftKey)redo();else undo();
 setTimeout(function(){H=[gsnap()];hi=0;lastSig=gsig();hb();
 setInterval(function(){if(busy)return;var g=gsig();if(g!==lastSig){lastSig=g;pend=1;stable=0}else if(pend){stable++;if(stable>=2)commit()}hb()},300)},600);
 window.addEventListener('resize',fit);
-if(window.ResizeObserver)new ResizeObserver(function(){fit()}).observe(document.querySelector('.side'));
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){BH=(document.querySelector('.side')||{}).offsetHeight||0;fit()},800)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit();sheets.forEach(function(s){s.fitBn()})});
 
 /* 캐릭터 저장 · 불러오기 (이 브라우저의 IndexedDB) */
