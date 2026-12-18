@@ -160,7 +160,7 @@ var T='캐릭터의 주요 특징을 간략 서술';
 var SWN=['머리색','왼쪽 눈','오른쪽 눈','피부색'],IDS=['main','cos','exp','ref'],K=1,SW=1750,SH=2100,sheets=[],act=0;
 var SF=[['Bonheur Royale',150],['Ephesis',130],['Rouge Script',125],['Luxurious Script',120],['Mr Dafoe',110]],SO='';
 SF.forEach(function(x,i){SO+='<option value="'+i+'">'+(i+1)+'. '+x[0]+'</option>'});
-var FK=['th','nc','scc','sf','mk','c1','c2','c3','c4'],CK=['lb','exOn','refOn'];
+var FK=['th','nc','scc','sf','mk','c1','c2','c3','c4'],CK=['lb','eq','exOn','refOn'];
 
 var SHEET='<div class="cr ed" data-e="cl" data-ph="출처" style="left:32px"></div>'
 +'<div class="cr" style="right:33px">DESIGNED BY XOXOME</div>'
@@ -192,8 +192,8 @@ function ic(id){return '<div class="row"><input type="file" accept="image/*" dat
 function sb(t,c,o){return '<details'+(o?' open':'')+'><summary>'+t+'</summary>'+c+'</details>'}
 function FORM(){
 var tr='';for(var i=1;i<=6;i++)tr+='<div data-tr="'+i+'">'+tx('t'+i,'특징 '+i)+'</div>';
-var cs='<label>색 칩</label><div class="cs">';SWN.forEach(function(x,i){cs+='<div><input type="color" data-k="c'+(i+1)+'" value="#bdbdbd">'+x+'</div>'});
-cs+='</div><label class="ck"><input type="checkbox" data-k="lb" checked>색 칩에 이름 표시</label>';
+var cs='<label>색 칩</label><div class="cs">';[0,3,1,2].forEach(function(i){var x=SWN[i];cs+='<div><input type="color" data-k="c'+(i+1)+'" value="#bdbdbd">'+x+'</div>'});
+cs+='</div><div style="display:flex;flex-wrap:wrap;column-gap:14px"><label class="ck"><input type="checkbox" data-k="lb" checked>색 칩에 이름 표시</label><label class="ck"><input type="checkbox" data-k="eq" checked>눈 양쪽 색 통일</label></div>';
 return ''
 +sb('이름 · 테마',tx('nm','캐릭터 이름')+'<label>이름 글자색</label><div class="row"><button data-nc="#ffffff">흰색</button><button data-nc="#000000">검정</button><input type="color" data-k="nc" value="#ffffff"></div>'+tx('sc','영문 이름')+'<label>필기체 서체</label><select data-k="sf">'+SO+'</select><label>필기체 글자색</label><div class="row"><input type="color" data-k="scc" value="#7d7d7d"></div><label>테마 색 (이름 바)</label><div class="row"><input type="color" data-k="th" value="#bdbdbd"></div>',1)
 +sb('프로필 정보',tx('l1','첫째 줄 (성별 | 나이 | 키 …)')+tx('l2','둘째 줄 (#키워드 …)'))
@@ -301,11 +301,12 @@ if(m&&m.aid){I[id]={src:(String(m.aid).indexOf('data:')===0?m.aid:'/_blob/'+m.ai
 form.addEventListener('input',function(e){
 var d=e.target.dataset||{};
 if(d.z){setZoom(d.z,+e.target.value);return}
-if(d.f)put(d.f,e.target.value,'f');else rc();
+if(d.f)put(d.f,e.target.value,'f');else{if(Fm('eq').checked&&(d.k==='c2'||d.k==='c3'))Fm(d.k==='c2'?'c3':'c2').value=e.target.value;rc()}
 });
 form.addEventListener('change',function(e){
 var id=e.target.dataset&&e.target.dataset.i,file=e.target.files&&e.target.files[0];
 if(id&&file)loadImg(id,file);
+if(e.target.dataset&&e.target.dataset.k==='eq'&&e.target.checked){Fm('c3').value=Fm('c2').value;rc()}
 if(e.target.dataset&&e.target.dataset.k==='refOn'&&e.target.checked&&!D.rp)put('rp','+부가 설명이 필요할 경우 이곳에 기입합니다.','');
 });
 form.addEventListener('click',function(e){
