@@ -370,7 +370,7 @@ return api;
 /* 레이아웃: 미리보기 배율은 1인 기준으로 고정 */
 function fit(){
 var ap0=document.querySelector('.app');ap0.style.width='';
-var w=(pv.parentNode.clientWidth-2)||1750;K=Math.max(Math.min(w/SW,.42),Math.min(.3,w/1750));var K0=Math.min(1,Math.max(.1,K));K=Math.min(1.2,Math.max(.1,K0*Z));pv.style.width=SW*K0<w?(SW*K0+2)+'px':'';pv.style.height=Z===1?'':(SH*K0+2+(SW*K0>w+1?16:0))+'px';$('top').style.width=pv.style.width;
+var w=(pv.parentNode.clientWidth-2)||1750;K=Math.max(Math.min(w/SW,.42),Math.min(.3,w/1750));if(SW===1750&&SH===2100&&window.innerWidth>900){var sh0=(document.querySelector('.side')||{}).offsetHeight||0;if(sh0>200)K=Math.min(w/SW,(sh0-2)/SH)}var K0=Math.min(1,Math.max(.1,K));K=Math.min(1.2,Math.max(.1,K0*Z));var bw=SW*K0<w?SW*K0+2:0;pv.style.width=bw?bw+'px':'';pv.style.height=Z===1?'':(SH*K0+2+(SW*K0>w+1?16:0))+'px';$('top').style.width=pv.style.width;
 if(pv.style.width&&window.innerWidth>900){var tw=(16+340+16+parseFloat(pv.style.width)+16)+'px';ap0.style.width=tw}
 $('sc').style.transform='scale('+K+')';
 $('wrap').style.width=(SW*K)+'px';$('wrap').style.height=(SH*K)+'px';
@@ -426,6 +426,7 @@ e.preventDefault();if(k==='y'||e.shiftKey)redo();else undo();
 setTimeout(function(){H=[gsnap()];hi=0;lastSig=gsig();hb();
 setInterval(function(){if(busy)return;var g=gsig();if(g!==lastSig){lastSig=g;pend=1;stable=0}else if(pend){stable++;if(stable>=2)commit()}hb()},300)},600);
 window.addEventListener('resize',fit);
+if(window.ResizeObserver)new ResizeObserver(function(){fit()}).observe(document.querySelector('.side'));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit();sheets.forEach(function(s){s.fitBn()})});
 
 /* 캐릭터 저장 · 불러오기 (이 브라우저의 IndexedDB) */
