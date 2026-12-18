@@ -459,7 +459,7 @@ function em(e){return (e&&e.message)?e.message:'알 수 없는 오류'}
 
 $('sv').addEventListener('click',async function(){
 var s=sheets[act],name=(s.name()||'').trim();
-if(!name){msg.textContent='캐릭터 이름을 먼저 입력해 주세요.';return}
+if(!name){msg.textContent='캐릭터 이름을 먼저 입력해 주십시오.';return}
 $('sv').disabled=true;msg.textContent='저장 중… (이미지 업로드 포함)';
 try{
 var st=await s.snapshot(cl.assets),path=await colPath();
@@ -499,13 +499,13 @@ var dt=document.createElement('span');dt.className='dt';dt.textContent=fdate(r.d
 var lb=document.createElement('button');lb.className='lb';lb.textContent='불러오기';
 var db=document.createElement('button');db.textContent='삭제';
 lb.addEventListener('click',function(){
-sheets[act].restore(r.d);closeMd();msg.textContent='「'+(r.d.name||'')+'」을(를) 캐릭터 '+(act+1)+'에 불러왔어요.';
+sheets[act].restore(r.d);closeMd();msg.textContent='「'+(r.d.name||'')+'」을(를) 캐릭터 '+(act+1)+'에 불러왔습니다.';
 });
 var armed=false;
 db.addEventListener('click',async function(){
 if(!armed){armed=true;db.textContent='한 번 더 누르면 삭제됩니다.';db.classList.add('arm');setTimeout(function(){armed=false;db.textContent='삭제';db.classList.remove('arm')},3000);return}
 db.disabled=true;
-try{await cl.db.doc(r.ref||((await colPath())+'/'+r.id)).delete();it.remove()}catch(e){db.disabled=false;db.textContent='삭제';db.classList.remove('arm');msg.textContent='삭제에 실패했어요: '+em(e)}
+try{await cl.db.doc(r.ref||((await colPath())+'/'+r.id)).delete();it.remove()}catch(e){db.disabled=false;db.textContent='삭제';db.classList.remove('arm');msg.textContent='삭제에 실패했습니다: '+em(e)}
 });
 it.appendChild(nm);it.appendChild(dt);it.appendChild(lb);it.appendChild(db);ml.appendChild(it);
 });
@@ -523,6 +523,14 @@ throw e;
 }
 }
 }
+function fsafe(t,n){return String(t||'').replace(/[^\w가-힣\-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,n)}
+function fname(idx){
+var m=$('fnm').value,c=m==='custom'?fsafe($('fnc').value.trim(),60):'',d=new Date(),ds=d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);
+if(idx===null){var b=c||fsafe(sheets.map(function(s){return s.name()}).filter(Boolean).join('_'),60)||'character';if(!c&&m==='date')b+='_'+ds;return b+'.png'}
+if(c)return c+'_'+(idx+1)+'.png';
+var b2=fsafe((sheets[idx].name()||'').trim(),40)||'character';if(m==='date')b2+='_'+ds;return (idx+1)+'_'+b2+'.png';
+}
+$('fnm').addEventListener('change',function(){$('fnc').style.display=this.value==='custom'?'block':'none'});
 async function saveSep(b){
 if(!dls){msg.textContent='저장 기능을 사용할 수 없는 환경입니다.';return}
 if(!window.html2canvas){msg.textContent='저장 라이브러리를 불러오지 못했습니다.';return}
@@ -538,12 +546,11 @@ var w=d.getElementById('wrap');if(w){w.style.width=SW+'px';w.style.height=SH+'px
 var t=d.querySelectorAll('.sheet')[idx];if(t){t.style.left='0px';t.style.top='0px'}
 }});
 var bl=await new Promise(function(res,rej){cv.toBlob(function(x){x?res(x):rej(new Error('blob'))},'image/png')});
-var nm=((sheets[idx].name()||'').trim()||'character').replace(/[^\w가-힣\-]+/g,'_').slice(0,40);
-await saveRetry({filename:(idx+1)+'_'+nm+'.png',data:bl});done++;
+await saveRetry({filename:fname(idx),data:bl});done++;
 }
 msg.textContent=n+'장 저장 요청 완료!';
 }catch(e){
-msg.textContent=(e&&e.code==='declined')?'저장이 취소됐습니다. ('+done+'/'+n+'장 저장됨)':'저장에 실패했습니다.'+(e&&e.code?' ['+e.code+']':'')+'. ('+done+'/'+n+'장 저장됨)';
+msg.textContent=(e&&e.code==='declined')?'저장이 취소됐습니다. ('+done+'/'+n+'장 저장됨)':'저장에 실패했습니다'+(e&&e.code?' ['+e.code+']':'')+'. ('+done+'/'+n+'장 저장됨)';
 }
 stage.classList.remove('exp');pv.scrollLeft=sl;b.disabled=false;
 }
@@ -553,7 +560,7 @@ if($('sm').value==='sep'&&sheets.length>1){saveSep(b);return}
 if(!dls){msg.textContent='저장 기능을 사용할 수 없는 환경입니다.';return}
 if(!window.html2canvas){msg.textContent='저장 라이브러리를 불러오지 못했습니다.';return}
 b.disabled=true;msg.textContent='이미지를 만드는 중…';
-var nm=(sheets.map(function(s){return s.name()}).filter(Boolean).join('_')||'character').replace(/[^\w가-힣\-]+/g,'_').slice(0,60)+'.png';
+var nm=fname(null);
 var sl=pv.scrollLeft;pv.scrollLeft=0;
 stage.classList.add('exp');
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
@@ -564,7 +571,7 @@ var w=d.getElementById('wrap');if(w){w.style.width=SW+'px';w.style.height=SH+'px
 }});
 }).then(function(cv){return new Promise(function(res,rej){cv.toBlob(function(bl){bl?res(bl):rej(new Error('blob'))},'image/png')})
 }).then(function(bl){return dls.save({filename:nm,data:bl})}).then(function(){msg.textContent='저장 요청 완료!'}).catch(function(e){
-msg.textContent=(e&&e.code==='declined')?'저장이 취소됐습니다.':'저장에 실패했습니다. 다시 시도해 주세요.';
+msg.textContent=(e&&e.code==='declined')?'저장이 취소됐습니다.':'저장에 실패했습니다. 다시 시도해 주십시오.';
 }).then(function(){stage.classList.remove('exp');pv.scrollLeft=sl;b.disabled=false});
 });
 })();
