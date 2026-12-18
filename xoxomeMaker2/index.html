@@ -41,12 +41,12 @@ button:disabled{opacity:.4;cursor:default}
 #msg{font-size:12px;color:var(--mu);margin:8px 0 0;min-height:16px}
 .main{grid-area:main;min-width:0}
 .top{grid-area:top;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0}
-.gd{position:relative}#gb{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:700}
+.gd{position:relative}#gb{background:#7a8b5c;color:#fff;border-color:#6a7a4f;font-weight:700}
 .tip{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(380px,88vw);background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:13px;line-height:1.65}
 .tip ol{margin:0;padding-left:18px}
 .tip b{background:linear-gradient(transparent 58%,rgba(255,214,10,.5) 58%);padding:0 1px}.tip li+li{margin-top:4px}
 .gd:hover .tip,.gd.on .tip{display:block}
-.zm{display:flex;gap:6px}#zp{min-width:58px}
+.zm{display:flex;gap:6px}#rs{background:#ffd9e0;border-color:#f2b5c1;color:#222;font-weight:700;border-radius:999px;padding:5px 14px}#zp{min-width:58px}
 .bt{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.bt #add{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:700}
 .pv{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto;width:100%}
 #wrap{position:relative;overflow:hidden;margin:0 auto}
@@ -134,7 +134,7 @@ button:disabled{opacity:.4;cursor:default}
 <ul><li>12.24 배포</li></ul>
 </details></div></section></div>
 <div class="top" id="top">
-<div class="bt"><button id="un" title="뒤로 (Ctrl+Z)" disabled>‹ 뒤로</button><button id="re" title="앞으로 (Ctrl+Shift+Z)" disabled>앞으로 ›</button><span class="zm"><button id="zo" title="축소">－</button><button id="zp" title="클릭하면 100%로">100%</button><button id="zi" title="확대">＋</button></span><button id="del">− 마지막 인원 삭제</button><button id="add">＋ 인원 추가</button><div class="gd"><button type="button" id="gb">사용 설명서</button><div class="tip" role="tooltip"><ol><li>미리보기에서 텍스트를 클릭하면 바로 수정 가능</li><li>빈 이미지 칸을 누르면 이미지 추가</li><li>이미지는 <b>드래그로 이동, 휠로 확대/축소</b></li><li>시트를 클릭하면 해당 캐릭터의 편집 기능이 활성화됩니다.</li><li>인원이 늘면 옆으로 스크롤해 주세요!</li></ol></div></div></div>
+<div class="bt"><button id="un" title="뒤로 (Ctrl+Z)" disabled>‹ 뒤로</button><button id="re" title="앞으로 (Ctrl+Shift+Z)" disabled>앞으로 ›</button><span class="zm"><button id="zo" title="축소">－</button><button id="zp" title="클릭하면 100%로">100%</button><button id="zi" title="확대">＋</button><button id="rs" title="미리보기 크기를 100%로 되돌립니다">초기화</button></span><button id="del">− 마지막 인원 삭제</button><button id="add">＋ 인원 추가</button><div class="gd"><button type="button" id="gb">사용 설명서</button><div class="tip" role="tooltip"><ol><li>미리보기에서 텍스트를 클릭하면 바로 수정 가능</li><li>빈 이미지 칸을 누르면 이미지 추가</li><li>이미지는 <b>드래그로 이동, 휠로 확대/축소</b></li><li>시트를 클릭하면 해당 캐릭터의 편집 기능이 활성화됩니다.</li><li>인원이 늘면 옆으로 스크롤해 주세요!</li><li>'의상', '표정', '참고' 항목 라벨명을 변경할 수 있습니다.</li></ol></div></div></div>
 </div>
 <main class="main">
 <div class="pv" id="pv"><div id="wrap"><div id="sc"><div id="stage"></div></div></div></div>
@@ -205,7 +205,7 @@ return ''
 +sb('의상',tx('b1','라벨')+ic('cos')+tx('cp','부가 설명'))
 +sb('표정',tx('b2','라벨')+ic('exp')+'<label class="ck"><input type="checkbox" data-k="exOn" checked>설명 글 표시</label>'+tx('ex','설명 글',1))
 +sb('참고',tx('b3','라벨')+ic('ref')+'<label class="ck"><input type="checkbox" data-k="refOn">설명 글 표시</label><div data-k="rpf" style="display:none">'+tx('rp','설명 글')+'</div>')
-+sb('기타',tx('cl','좌상단 문구'));
++sb('기타',tx('cl','좌상단 문구 · 칸을 비워둘 수 있습니다.'));
 }
 function lum(c){var n=parseInt(c.slice(1),16);return(((n>>16)&255)*299+((n>>8)&255)*587+(n&255)*114)/1000}
 function d2b(s){var p=s.split(','),mt=/:(.*?);/.exec(p[0])[1],b=atob(p[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:mt})}
@@ -361,6 +361,7 @@ m.x=cx-(cx-m.x)*f;m.y=cy-(cy-m.y)*f;m.w=w;ap(id);
 
 Object.keys(D).forEach(function(k){put(k,D[k],'')});
 setN(3);rc();
+api.def=api.lsnap();
 sheets.push(api);
 return api;
 }
@@ -414,6 +415,7 @@ hi=i;lastSig=gsig();pend=0;stable=0;busy=false;hb();
 }
 function undo(){if(pend)commit();if(hi>0)hgo(hi-1)}
 function redo(){if(hi<H.length-1)hgo(hi+1)}
+$('rs').addEventListener('click',function(){zset(1);pv.scrollTo(0,0)});
 $('un').addEventListener('click',undo);$('re').addEventListener('click',redo);
 document.addEventListener('keydown',function(e){
 if(!(e.ctrlKey||e.metaKey)||e.altKey)return;var k=(e.key||'').toLowerCase();if(k!=='z'&&k!=='y')return;
@@ -446,11 +448,11 @@ q.onerror=function(){rej(q.error)};
 var cl=mkLocal();
 function ui(){
 var ok=!!(cl.db&&cl.user);$('sv').disabled=!ok;$('ld').disabled=!ok;
-if(!ok)$('svh').textContent='저장·불러오기는 claude.ai에서 로그인한 상태로 열었을 때만 쓸 수 있어요.';
+if(!ok)$('svh').textContent='저장·불러오기는 claude.ai에서 로그인한 상태로 열었을 때만 쓸 수 있습니다.';
 else $('svh').textContent='선택한 캐릭터를 이름으로 저장합니다. 같은 이름은 덮어씁니다. (이 브라우저에 저장되며, 브라우저 데이터를 지우면 사라집니다.)';
 }
 ui();
-function colPath(){return cl.user.id().then(function(id){if(!id)throw new Error('로그인 정보를 확인할 수 없어요.');return 'data/users/'+id+'/lists/chars'})}
+function colPath(){return cl.user.id().then(function(id){if(!id)throw new Error('로그인 정보를 확인할 수 없습니다.');return 'data/users/'+id+'/lists/chars'})}
 function docId(n){var b=new TextEncoder().encode(n),h='c';for(var i=0;i<b.length;i++)h+=('0'+b[i].toString(16)).slice(-2);return h.slice(0,190)}
 function em(e){return (e&&e.message)?e.message:'알 수 없는 오류'}
 
@@ -461,8 +463,8 @@ $('sv').disabled=true;msg.textContent='저장 중… (이미지 업로드 포함
 try{
 var st=await s.snapshot(cl.assets),path=await colPath();
 await cl.db.doc(path+'/'+docId(name)).set(st);
-msg.textContent='「'+name+'」 저장 완료!'+(st.skipped?' (이미지 '+st.skipped+'개는 권한이 없어 저장하지 못했어요.)':'');
-}catch(e){msg.textContent='저장에 실패했어요: '+em(e)}
+msg.textContent='저장 완료!'+(st.skipped?' (이미지 '+st.skipped+'개는 권한이 없어 저장하지 못했습니다.)':'');
+}catch(e){msg.textContent='저장에 실패했습니다: '+em(e)}
 ui();
 });
 
@@ -506,7 +508,7 @@ try{await cl.db.doc(r.ref||((await colPath())+'/'+r.id)).delete();it.remove()}ca
 });
 it.appendChild(nm);it.appendChild(dt);it.appendChild(lb);it.appendChild(db);ml.appendChild(it);
 });
-}catch(e){ml.textContent='불러오지 못했어요: '+em(e)}
+}catch(e){ml.textContent='불러오지 못했습니다: '+em(e)}
 }
 $('ld').addEventListener('click',function(){$('mt').textContent='선택하면 현재 편집 중인 「캐릭터 '+(act+1)+'」 시트에 덮어써서 불러옵니다.';md.classList.add('on');listMd()});
 
@@ -521,8 +523,8 @@ throw e;
 }
 }
 async function saveSep(b){
-if(!dls){msg.textContent='저장 기능을 사용할 수 없는 환경이에요.';return}
-if(!window.html2canvas){msg.textContent='저장 라이브러리를 불러오지 못했어요.';return}
+if(!dls){msg.textContent='저장 기능을 사용할 수 없는 환경입니다.';return}
+if(!window.html2canvas){msg.textContent='저장 라이브러리를 불러오지 못했습니다.';return}
 b.disabled=true;var sl=pv.scrollLeft;pv.scrollLeft=0;stage.classList.add('exp');var n=sheets.length,done=0;
 try{
 if(document.fonts&&document.fonts.ready)await document.fonts.ready;
@@ -540,15 +542,15 @@ await saveRetry({filename:(idx+1)+'_'+nm+'.png',data:bl});done++;
 }
 msg.textContent=n+'장 저장 요청 완료!';
 }catch(e){
-msg.textContent=(e&&e.code==='declined')?'저장이 취소됐어요. ('+done+'/'+n+'장 저장됨)':'저장에 실패했어요'+(e&&e.code?' ['+e.code+']':'')+'. ('+done+'/'+n+'장 저장됨)';
+msg.textContent=(e&&e.code==='declined')?'저장이 취소됐습니다. ('+done+'/'+n+'장 저장됨)':'저장에 실패했습니다.'+(e&&e.code?' ['+e.code+']':'')+'. ('+done+'/'+n+'장 저장됨)';
 }
 stage.classList.remove('exp');pv.scrollLeft=sl;b.disabled=false;
 }
 $('dl').addEventListener('click',function(){
 var b=$('dl');
 if($('sm').value==='sep'&&sheets.length>1){saveSep(b);return}
-if(!dls){msg.textContent='저장 기능을 사용할 수 없는 환경이에요.';return}
-if(!window.html2canvas){msg.textContent='저장 라이브러리를 불러오지 못했어요.';return}
+if(!dls){msg.textContent='저장 기능을 사용할 수 없는 환경입니다.';return}
+if(!window.html2canvas){msg.textContent='저장 라이브러리를 불러오지 못했습니다.';return}
 b.disabled=true;msg.textContent='이미지를 만드는 중…';
 var nm=(sheets.map(function(s){return s.name()}).filter(Boolean).join('_')||'character').replace(/[^\w가-힣\-]+/g,'_').slice(0,60)+'.png';
 var sl=pv.scrollLeft;pv.scrollLeft=0;
@@ -561,7 +563,7 @@ var w=d.getElementById('wrap');if(w){w.style.width=SW+'px';w.style.height=SH+'px
 }});
 }).then(function(cv){return new Promise(function(res,rej){cv.toBlob(function(bl){bl?res(bl):rej(new Error('blob'))},'image/png')})
 }).then(function(bl){return dls.save({filename:nm,data:bl})}).then(function(){msg.textContent='저장 요청 완료!'}).catch(function(e){
-msg.textContent=(e&&e.code==='declined')?'저장이 취소됐어요.':'저장에 실패했어요. 다시 시도해 주세요.';
+msg.textContent=(e&&e.code==='declined')?'저장이 취소됐습니다.':'저장에 실패했습니다. 다시 시도해 주세요.';
 }).then(function(){stage.classList.remove('exp');pv.scrollLeft=sl;b.disabled=false});
 });
 })();
