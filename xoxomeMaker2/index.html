@@ -224,13 +224,14 @@ var gf=document.createElement('input');gf.type='file';gf.accept='image/*';gf.hid
 var R=function(k){return root.querySelector('[data-k="'+k+'"]')},Fm=function(k){return form.querySelector('[data-k="'+k+'"]')};
 var D={nm:'캐릭터 이름',sc:'Name',l1:'성별 | 나이 | 키 | 몸무게 | 체형',l2:'#키워드 #키워드 #키워드 #키워드',t1:T,t2:T,t3:T,t4:'',t5:'',t6:'',b1:'의상',b2:'표정',b3:'참고',cp:'+의상에 대한 부가 설명이 필요할 경우 이곳에 기입합니다.',rp:'',ex:'',cl:'ⓒ커미션 출처',bn:'납작쿵 도식화'},I={},N=3,pk=null;
 var api={root:root,form:form,gf:gf,name:function(){return D.nm},fitBn:function(){fitBn()}};
-function fitBn(){var e=R('bar');if(!e)return;var s=36;e.style.fontSize=s+'px';var r=document.createRange();r.selectNodeContents(e);var bw=e.getBoundingClientRect().width;while(s>18&&r.getBoundingClientRect().width>bw-88*K){s-=2;e.style.fontSize=s+'px'}}
+function fitBg(e){var b=e.parentNode;if(b.dataset.l0==null)b.dataset.l0=parseFloat(b.style.left);b.style.fontSize='40px';b.style.width='max-content';var w=Math.max(134,Math.ceil(e.offsetWidth)+60);b.style.width=w+'px';b.style.left=(parseFloat(b.dataset.l0)+(e.dataset.e==='b1'?0:134-w))+'px';b.style.borderRadius='67px'}
+function fitBn(){root.querySelectorAll('.bg .ed').forEach(fitBg);var e=R('bar');if(!e)return;var s=36;e.style.fontSize=s+'px';var r=document.createRange();r.selectNodeContents(e);var bw=e.getBoundingClientRect().width;while(s>18&&r.getBoundingClientRect().width>bw-88*K){s-=2;e.style.fontSize=s+'px'}}
 
 function put(k,v,src){
 D[k]=v;
 var e=root.querySelector('[data-e="'+k+'"]');if(e&&src!=='p'&&e.textContent!==v)e.textContent=v;
 var f=form.querySelector('[data-f="'+k+'"]');if(f&&src!=='f'&&f.value!==v)f.value=v;
-if(/^b\d$/.test(k)&&e){var n=v.length;e.parentNode.style.fontSize=(n<=2?40:n==3?32:n==4?25:20)+'px'}
+if(/^b\d$/.test(k)&&e)fitBg(e);
 if(k==='bn')fitBn();
 }
 Array.prototype.forEach.call(root.querySelectorAll('.ed'),function(e){var c='plaintext-only';e.contentEditable=c;if(e.contentEditable!==c)e.contentEditable='true';e.spellcheck=false});
