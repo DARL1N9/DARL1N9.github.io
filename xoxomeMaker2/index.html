@@ -52,7 +52,7 @@ button:disabled{opacity:.4;cursor:default}
 #hx .hr{display:flex;align-items:center;gap:8px;margin:10px 0}#hxe{padding:2px;border:0;background:transparent;display:flex;color:var(--tx)}#hxp{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);flex:none}
 #hxh{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:12px;border-radius:6px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);padding:0;border:0}
 #hxh::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 20px var(--hc,#f00)}#hxh::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-#hxi{text-align:center;text-transform:uppercase;font-family:ui-monospace,Consolas,monospace}#hxi.bad{border-color:#d6231b}#un,#re,#zo,#zp,#zi{background:var(--pn)}#rs{background:#ffd9e0;border-color:#f2b5c1;color:#222;font-weight:700;border-radius:999px;padding:5px 14px}#zp{min-width:58px}
+#hxi{text-align:center;text-transform:uppercase;font-family:ui-monospace,Consolas,monospace}#hxi.bad{border-color:#d6231b}#un,#re,#zo,#zp,#zi,#lk{background:var(--pn)}#lk.on{background:#7a8b5c;color:#fff;border-color:#6a7a4f;font-weight:700}#rs{background:#ffd9e0;border-color:#f2b5c1;color:#222;font-weight:700;border-radius:999px;padding:5px 14px}#zp{min-width:58px}
 .bt{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.bt #add{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:700}
 .pv{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto;width:100%}
 #wrap{position:relative;overflow:hidden;margin:0 auto}
@@ -63,7 +63,7 @@ button:disabled{opacity:.4;cursor:default}
 #stage.multi .sheet.act{box-shadow:inset 0 0 0 8px rgba(60,110,255,.35)}
 .a{position:absolute}
 .bx{position:absolute;background-color:#f4f4f4;border-radius:50px;overflow:hidden}
-.im{background-repeat:no-repeat}.im.hi{cursor:grab;touch-action:none}
+.im{background-repeat:no-repeat}.im.hi{cursor:grab;touch-action:none}.lk .im.hi{cursor:default}
 .ed{outline-offset:4px;border-radius:4px;min-width:50px;display:inline-block}
 .ed:hover{outline:2px dashed rgba(60,110,255,.55);cursor:text}.ed:focus{outline:2px solid rgba(60,110,255,.8)}
 .ed:empty::before{content:attr(data-ph);opacity:.35}
@@ -141,7 +141,7 @@ button:disabled{opacity:.4;cursor:default}
 <ul><li>12.24 배포</li></ul>
 </details></div></section></div>
 <div class="top" id="top">
-<div class="bt"><button id="un" title="뒤로 (Ctrl+Z)" disabled>‹ 뒤로</button><button id="re" title="앞으로 (Ctrl+Shift+Z)" disabled>앞으로 ›</button><span class="zm"><button id="zo" title="축소">－</button><button id="zp" title="클릭하면 100%로">100%</button><button id="zi" title="확대">＋</button><button id="rs" title="미리보기 크기를 100%로 되돌립니다">초기화</button></span><button id="del">− 마지막 인원 삭제</button><button id="add">＋ 인원 추가</button><div class="gd"><button type="button" id="gb">사용 설명서</button><div class="tip" role="tooltip"><ol><li>미리보기에서 텍스트를 클릭하면 바로 수정 가능</li><li>빈 이미지 칸을 누르면 이미지 추가</li><li>이미지는 <b>드래그로 이동, 휠로 확대/축소</b></li><li>시트를 클릭하면 해당 캐릭터의 편집 기능이 활성화됩니다.</li><li>인원이 늘면 옆으로 스크롤해 주세요!</li><li>이름 글자색의 세 번째 옵션을 선택하면 원하는 색을 선택할 수 있습니다.</li><li>'의상', '표정', '참고' 항목 라벨명을 변경할 수 있습니다.</li></ol></div></div></div>
+<div class="bt"><button id="un" title="뒤로 (Ctrl+Z)" disabled>‹ 뒤로</button><button id="re" title="앞으로 (Ctrl+Shift+Z)" disabled>앞으로 ›</button><span class="zm"><button id="zo" title="축소">－</button><button id="zp" title="클릭하면 100%로">100%</button><button id="zi" title="확대">＋</button><button id="rs" title="미리보기 크기를 100%로 되돌립니다">초기화</button><button id="lk" title="켜면 이미지가 움직이거나 확대·축소되지 않습니다">이미지 잠금 OFF</button></span><button id="del">− 마지막 인원 삭제</button><button id="add">＋ 인원 추가</button><div class="gd"><button type="button" id="gb">사용 설명서</button><div class="tip" role="tooltip"><ol><li>미리보기에서 텍스트를 클릭하면 바로 수정 가능</li><li>빈 이미지 칸을 누르면 이미지 추가</li><li>이미지는 <b>드래그로 이동, 휠로 확대/축소</b></li><li>시트를 클릭하면 해당 캐릭터의 편집 기능이 활성화됩니다.</li><li>인원이 늘면 옆으로 스크롤해 주세요!</li><li>이름 글자색의 세 번째 옵션을 선택하면 원하는 색을 선택할 수 있습니다.</li><li>'의상', '표정', '참고' 항목 라벨명을 변경할 수 있습니다.</li></ol></div></div></div>
 </div>
 <main class="main">
 <div class="pv" id="pv"><div id="wrap"><div id="sc"><div id="stage"></div></div></div></div>
@@ -167,7 +167,7 @@ button:disabled{opacity:.4;cursor:default}
 (function(){
 var $=function(i){return document.getElementById(i)},msg=$('msg'),stage=$('stage'),pv=$('pv');
 var T='캐릭터의 주요 특징을 간략 서술';
-var SWN=['머리색','왼쪽 눈','오른쪽 눈','피부색'],IDS=['main','cos','exp','ref'],K=1,Z=1,SW=1750,SH=2100,sheets=[],act=0;
+var SWN=['머리색','왼쪽 눈','오른쪽 눈','피부색'],IDS=['main','cos','exp','ref'],K=1,Z=1,LK=false,SW=1750,SH=2100,sheets=[],act=0;
 var SF=[['Bonheur Royale',150],['Ephesis',130],['Rouge Script',125],['Luxurious Script',120],['Mr Dafoe',110]],SO='';
 SF.forEach(function(x,i){SO+='<option value="'+i+'">'+(i+1)+'. '+x[0]+'</option>'});
 var FK=['th','nc','scc','sf','mk','c1','c2','c3','c4'],CK=['lb','eq','exOn','refOn'];
@@ -223,7 +223,7 @@ var form=document.createElement('div');form.innerHTML=FORM();$('forms').appendCh
 var gf=document.createElement('input');gf.type='file';gf.accept='image/*';gf.hidden=true;document.body.appendChild(gf);
 var R=function(k){return root.querySelector('[data-k="'+k+'"]')},Fm=function(k){return form.querySelector('[data-k="'+k+'"]')};
 var D={nm:'캐릭터 이름',sc:'Name',l1:'성별 | 나이 | 키 | 몸무게 | 체형',l2:'#키워드 #키워드 #키워드 #키워드',t1:T,t2:T,t3:T,t4:'',t5:'',t6:'',b1:'의상',b2:'표정',b3:'참고',cp:'+의상에 대한 부가 설명이 필요할 경우 이곳에 기입합니다.',rp:'',ex:'',cl:'ⓒ커미션 출처',bn:'납작쿵 도식화'},I={},N=3,pk=null;
-var api={root:root,form:form,gf:gf,name:function(){return D.nm},fitBn:function(){fitBn()}};
+var api={rz:function(){IDS.forEach(function(id){var z=form.querySelector('[data-z="'+id+'"]');if(z)z.disabled=LK||!I[id]})},root:root,form:form,gf:gf,name:function(){return D.nm},fitBn:function(){fitBn()}};
 function fitBg(e){var b=e.parentNode;if(b.dataset.l0==null)b.dataset.l0=parseFloat(b.style.left);b.style.fontSize='40px';b.style.width='max-content';var w=Math.max(134,Math.ceil(e.offsetWidth)+60);b.style.width=w+'px';b.style.left=(parseFloat(b.dataset.l0)+(e.dataset.e==='b1'?0:134-w))+'px';b.style.borderRadius='67px'}
 function fitBn(){root.querySelectorAll('.bg .ed').forEach(fitBg);var e=R('bar');if(!e)return;var s=36;e.style.fontSize=s+'px';var r=document.createRange();r.selectNodeContents(e);var bw=e.getBoundingClientRect().width;while(s>18&&r.getBoundingClientRect().width>bw-88*K){s-=2;e.style.fontSize=s+'px'}}
 
@@ -276,9 +276,9 @@ el.style.backgroundImage='url("'+m.src+'")';
 el.style.backgroundSize=m.w+'px '+(m.w*m.nh/m.nw)+'px';
 el.style.backgroundPosition=m.x+'px '+m.y+'px';
 el.classList.add('hi');
-var p=Math.round(m.w/(m.nw*cov(id))*100);if(z){z.disabled=false;z.value=Math.max(20,Math.min(500,p))}if(zp)zp.textContent=p+'%';
+var p=Math.round(m.w/(m.nw*cov(id))*100);if(z){z.disabled=LK;z.value=Math.max(20,Math.min(500,p))}if(zp)zp.textContent=p+'%';
 }
-function setZoom(id,p){var m=I[id],el=R(id);if(!m)return;var w=m.nw*cov(id)*p/100,f=w/m.w,cx=el.offsetWidth/2,cy=el.offsetHeight/2;m.x=cx-(cx-m.x)*f;m.y=cy-(cy-m.y)*f;m.w=w;ap(id)}
+function setZoom(id,p){var m=I[id],el=R(id);if(LK||!m)return;var w=m.nw*cov(id)*p/100,f=w/m.w,cx=el.offsetWidth/2,cy=el.offsetHeight/2;m.x=cx-(cx-m.x)*f;m.y=cy-(cy-m.y)*f;m.w=w;ap(id)}
 function fitImg(id,mode){
 var m=I[id],el=R(id);if(!m)return;
 var bw=el.offsetWidth,bh=el.offsetHeight,a=bw/m.nw,b=bh/m.nh,s=mode==='contain'?Math.min(a,b):Math.max(a,b);
@@ -356,7 +356,7 @@ b.className='xb';b.textContent='✕';b.title='이미지 제거';el.appendChild(b
 b.addEventListener('click',function(e){e.stopPropagation();clearImg(id)});
 el.addEventListener('click',function(e){if(I[id]||e.target.closest('.ed,.xb'))return;pk=id;gf.click()});
 el.addEventListener('pointerdown',function(e){
-var m=I[id];if(!m||e.button>0||(e.target.closest&&e.target.closest('.ed,.xb')))return;
+var m=I[id];if(LK||!m||e.button>0||(e.target.closest&&e.target.closest('.ed,.xb')))return;
 drag={id:id,x:e.clientX,y:e.clientY,ox:m.x,oy:m.y};el.setPointerCapture(e.pointerId);e.preventDefault();
 });
 el.addEventListener('pointermove',function(e){
@@ -365,7 +365,7 @@ m.x=drag.ox+(e.clientX-drag.x)/K;m.y=drag.oy+(e.clientY-drag.y)/K;ap(id);
 });
 ['pointerup','pointercancel'].forEach(function(t){el.addEventListener(t,function(){drag=null})});
 el.addEventListener('wheel',function(e){
-var m=I[id];if(!m)return;e.preventDefault();
+var m=I[id];if(LK||!m)return;e.preventDefault();
 var r=el.getBoundingClientRect(),cx=(e.clientX-r.left)/K,cy=(e.clientY-r.top)/K;
 var c=m.nw*cov(id),w=Math.max(c*0.2,Math.min(c*5,m.w*Math.exp(-e.deltaY*0.0015))),f=w/m.w;
 m.x=cx-(cx-m.x)*f;m.y=cy-(cy-m.y)*f;m.w=w;ap(id);
@@ -447,6 +447,7 @@ hxi.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault(
 if(window.EyeDropper){$('hxe').addEventListener('click',function(){new EyeDropper().open().then(function(r){cur=hex2hsv(r.sRGBHex,cur.h);hxPush()}).catch(function(){})})}else $('hxe').style.display='none';
 document.addEventListener('click',function(e){var t=e.target;if(t&&t.type==='color'&&t.tagName==='INPUT'){e.preventDefault();hxOpen(t)}else if(!hx.hidden&&!hx.contains(t))hxClose()},true);
 window.addEventListener('resize',hxClose);
+$('lk').addEventListener('click',function(){LK=!LK;this.textContent=LK?'이미지 잠금 ON':'이미지 잠금 OFF';this.classList.toggle('on',LK);document.body.classList.toggle('lk',LK);sheets.forEach(function(s){s.rz()})});
 $('un').addEventListener('click',undo);$('re').addEventListener('click',redo);
 document.addEventListener('keydown',function(e){
 if(!(e.ctrlKey||e.metaKey)||e.altKey)return;var k=(e.key||'').toLowerCase();if(k!=='z'&&k!=='y')return;
