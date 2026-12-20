@@ -85,7 +85,7 @@ button:disabled{opacity:.4;cursor:default}
 #stage.exp .ui,#stage.exp .xb{display:none!important}
 #stage.exp .ed{outline:none!important}
 #stage.exp .sheet{box-shadow:none!important}
-#stage.exp .exv:empty,#stage.exp .tr:has(.ed:empty){display:none!important}
+#stage.exp .exv:empty:not([data-k="bar"]),#stage.exp .tr:has(.ed:empty){display:none!important}
 .md{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px}
 .md.on{display:flex}
 .mc{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:16px;width:min(440px,100%);max-height:80vh;display:flex;flex-direction:column}
@@ -167,6 +167,7 @@ button:disabled{opacity:.4;cursor:default}
 (function(){
 var $=function(i){return document.getElementById(i)},msg=$('msg'),stage=$('stage'),pv=$('pv');
 var T='캐릭터의 주요 특징을 간략 서술';
+var PHT={nm:'캐릭터 이름',sc:'Name',l1:'성별 | 나이 | 키 | 몸무게 | 체형',l2:'#키워드 #키워드 #키워드 #키워드',t1:T,t2:T,t3:T,t4:'특징 입력',t5:'특징 입력',t6:'특징 입력',bn:'납작쿵 도식화',cp:'+의상에 대한 부가 설명이 필요할 경우 이곳에 기입합니다.'};
 var SWN=['머리색','왼쪽 눈','오른쪽 눈','피부색'],IDS=['main','cos','exp','ref'],K=1,Z=1,LK=false,SW=1750,SH=2100,sheets=[],act=0;
 var SF=[['Bonheur Royale',150],['Ephesis',130],['Rouge Script',125],['Luxurious Script',120],['Mr Dafoe',110]],SO='';
 SF.forEach(function(x,i){SO+='<option value="'+i+'">'+(i+1)+'. '+x[0]+'</option>'});
@@ -178,15 +179,15 @@ var SHEET='<div class="cr ed" data-e="cl" data-ph="출처" style="left:32px"></d
 +'<div class="a" style="left:64px;top:76px;width:26px;height:26px;border-radius:50%;background:#fff;z-index:3;pointer-events:none"></div>'
 +'<div class="a" style="left:593px;top:76px;width:26px;height:26px;border-radius:50%;background:#fff;z-index:3;pointer-events:none"></div>'
 +'<div class="pw" data-k="scw" style="font-family:\'Bonheur Royale\',cursive;font-size:150px;color:var(--sc);padding-top:12px"><span class="ed" data-e="sc" data-ph="Name"></span></div>'
-+'<div class="pw" style="font-size:74px;font-weight:800;color:var(--nc)"><span class="ed" data-e="nm" data-ph="이름"></span></div></div>'
++'<div class="pw" style="font-size:74px;font-weight:800;color:var(--nc)"><span class="ed" data-e="nm" data-ph="캐릭터 이름"></span></div></div>'
 +'<div class="bx" style="left:911px;top:106px;width:683px;height:178px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#444">'
 +'<div class="ed" data-e="l1" data-ph="성별 | 나이 | 키 | 몸무게 | 체형" style="font-size:36px;font-weight:800;line-height:42px;white-space:nowrap;text-align:center"></div>'
-+'<div class="ed" data-e="l2" data-ph="#키워드 #키워드" style="font-size:30px;font-weight:500;line-height:36px;white-space:nowrap;text-align:center"></div></div>'
++'<div class="ed" data-e="l2" data-ph="#키워드 #키워드 #키워드 #키워드" style="font-size:30px;font-weight:500;line-height:36px;white-space:nowrap;text-align:center"></div></div>'
 +'<div class="bx" style="left:911px;top:331px;width:683px;height:357px;display:flex;align-items:center;justify-content:center"><div data-k="tr" class="mk0" style="width:max-content">'
-+[1,2,3,4,5,6].map(function(i){return '<div class="tr"><i></i><span class="ed" data-e="t'+i+'" data-ph="특징 입력"></span></div>'}).join('')
++[1,2,3,4,5,6].map(function(i){return '<div class="tr"><i></i><span class="ed" data-e="t'+i+'" data-ph="'+(i<=3?T:'특징 입력')+'"></span></div>'}).join('')
 +'</div><div class="ui"><button data-k="tm" title="줄 삭제">−</button><button data-k="tp" title="줄 추가">+</button></div></div>'
 +[[1,911],[2,1091],[3,1274],[4,1450]].map(function(x){return '<div class="sw" data-k="sw'+x[0]+'" style="left:'+x[1]+'px"></div>'}).join('')
-+'<div class="bx ed exv" data-k="bar" data-e="bn" data-ph="설명 입력" style="left:911px;top:739px;width:683px;height:100px;border-radius:28px;display:block;padding:0 44px;line-height:100px;font-size:36px;font-weight:500;color:#555;white-space:nowrap;text-align:center"></div>'
++'<div class="bx ed exv" data-k="bar" data-e="bn" data-ph="납작쿵 도식화" style="left:911px;top:739px;width:683px;height:100px;border-radius:28px;display:block;padding:0 44px;line-height:100px;font-size:36px;font-weight:500;color:#555;white-space:nowrap;text-align:center"></div>'
 +'<div class="bx im" data-k="main" style="left:159px;top:331px;width:682px;height:682px"></div>'
 +'<div class="bx im" data-k="cos" style="left:159px;top:1094px;width:682px;height:887px"></div>'
 +'<div class="bx im" data-k="exp" style="left:911px;top:1094px;width:683px;height:321px"><div class="ed exv" data-k="ex" data-e="ex" data-m="1" data-ph="표정 설명 입력" style="position:absolute;left:30px;right:30px;bottom:24px;padding:14px 22px;background:rgba(255,255,255,.88);border-radius:28px;font-size:30px;line-height:40px;white-space:pre-wrap;color:#444"></div></div>'
@@ -194,10 +195,10 @@ var SHEET='<div class="cr ed" data-e="cl" data-ph="출처" style="left:32px"></d
 +'<div class="bg" style="left:109px;top:1054px"><span class="ed" data-e="b1" data-ph="라벨"></span></div>'
 +'<div class="bg" style="left:1508px;top:1054px"><span class="ed" data-e="b2" data-ph="라벨"></span></div>'
 +'<div class="bg" style="left:1508px;top:1883px"><span class="ed" data-e="b3" data-ph="라벨"></span></div>'
-+'<div class="a ed" data-e="cp" data-ph="의상 부가 설명" style="left:159px;width:682px;top:1998px;text-align:center;font-size:26px;color:#555;white-space:nowrap"></div>'
++'<div class="a ed" data-e="cp" data-ph="+의상에 대한 부가 설명이 필요할 경우 이곳에 기입합니다." style="left:159px;width:682px;top:1998px;text-align:center;font-size:26px;color:#555;white-space:nowrap"></div>'
 +'<div class="a ed" data-k="rpc" data-e="rp" data-ph="참고 부가 설명" style="left:911px;width:590px;top:1998px;text-align:center;font-size:26px;color:#555;white-space:nowrap;display:none"></div>';
 
-function tx(k,l,m){return '<label>'+l+'</label>'+(m?'<textarea data-f="'+k+'"></textarea>':'<input type="text" data-f="'+k+'">')}
+function tx(k,l,m){var h=PHT[k]?' placeholder="'+PHT[k]+'"':'';return '<label>'+l+'</label>'+(m?'<textarea data-f="'+k+'"'+h+'></textarea>':'<input type="text" data-f="'+k+'"'+h+'>')}
 function ic(id){return '<div class="row"><input type="file" accept="image/*" data-i="'+id+'"><button data-c="'+id+'" title="삭제">✕</button></div><div class="row" style="margin-top:6px;flex-wrap:nowrap">🔍<input type="range" data-z="'+id+'" min="20" max="500" value="100" disabled style="flex:1;min-width:0"><span data-zp="'+id+'" style="width:42px;text-align:right;font-size:12px;color:var(--mu)">100%</span></div><div class="row" style="margin-top:6px"><button data-fit="'+id+':cover">채우기</button><button data-fit="'+id+':contain">전체 보기</button></div>'}
 function sb(t,c,o){return '<details'+(o?' open':'')+'><summary>'+t+'</summary>'+c+'</details>'}
 function FORM(){
@@ -222,7 +223,7 @@ var root=document.createElement('div');root.className='sheet';root.innerHTML=SHE
 var form=document.createElement('div');form.innerHTML=FORM();$('forms').appendChild(form);
 var gf=document.createElement('input');gf.type='file';gf.accept='image/*';gf.hidden=true;document.body.appendChild(gf);
 var R=function(k){return root.querySelector('[data-k="'+k+'"]')},Fm=function(k){return form.querySelector('[data-k="'+k+'"]')};
-var D={nm:'캐릭터 이름',sc:'Name',l1:'성별 | 나이 | 키 | 몸무게 | 체형',l2:'#키워드 #키워드 #키워드 #키워드',t1:T,t2:T,t3:T,t4:'',t5:'',t6:'',b1:'의상',b2:'표정',b3:'참고',cp:'+의상에 대한 부가 설명이 필요할 경우 이곳에 기입합니다.',rp:'',ex:'',cl:'ⓒ커미션 출처',bn:'납작쿵 도식화'},I={},N=3,pk=null;
+var D={nm:'',sc:'',l1:'',l2:'',t1:'',t2:'',t3:'',t4:'',t5:'',t6:'',b1:'의상',b2:'표정',b3:'참고',cp:'',rp:'',ex:'',cl:'ⓒ커미션 출처',bn:''},I={},N=3,pk=null;
 var api={rz:function(){IDS.forEach(function(id){var z=form.querySelector('[data-z="'+id+'"]');if(z)z.disabled=LK||!I[id]})},root:root,form:form,gf:gf,name:function(){return D.nm},fitBn:function(){fitBn()}};
 function fitBg(e){var b=e.parentNode;if(b.dataset.l0==null)b.dataset.l0=parseFloat(b.style.left);b.style.fontSize='40px';b.style.width='max-content';var w=Math.max(134,Math.ceil(e.offsetWidth)+60);b.style.width=w+'px';b.style.left=(parseFloat(b.dataset.l0)+(e.dataset.e==='b1'?0:134-w))+'px';b.style.borderRadius='67px'}
 function fitBn(){root.querySelectorAll('.bg .ed').forEach(fitBg);var e=R('bar');if(!e)return;var s=36;e.style.fontSize=s+'px';var r=document.createRange();r.selectNodeContents(e);var bw=e.getBoundingClientRect().width;while(s>18&&r.getBoundingClientRect().width>bw-88*K){s-=2;e.style.fontSize=s+'px'}}
@@ -304,7 +305,7 @@ return st;
 api.restore=function(s){
 var tt=s.t||{};
 setN(s.N||3);
-Object.keys(D).forEach(function(k){put(k,typeof tt[k]==='string'?tt[k]:(k==='bn'?'납작쿵 도식화':''),'')});
+Object.keys(D).forEach(function(k){put(k,typeof tt[k]==='string'?tt[k]:'','')});
 FK.forEach(function(k){if(s.f&&s.f[k]!=null)Fm(k).value=s.f[k]});
 CK.forEach(function(k){if(s.ck&&s.ck[k]!=null)Fm(k).checked=!!s.ck[k]});
 rc();
@@ -610,4 +611,3 @@ msg.textContent=(e&&e.code==='declined')?'저장이 취소됐습니다.':'저장
 </script>
 </body>
 </html>
- 
