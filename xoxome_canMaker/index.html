@@ -282,7 +282,7 @@ function draw(c,k,final){
  c.lineWidth=12.5;c.lineCap='round';for(let n=0;n<6;n++){const y=720+46.3*n;c.beginPath();c.moveTo(53,y+27);c.lineTo(83,y);c.lineTo(113,y+27);c.stroke()}
  c.lineCap='butt';c.lineJoin='miter';c.strokeStyle=c.fillStyle=sweep(0);c.lineWidth=18;c.strokeRect(9,9,wd-18,982);c.fillRect(0,978,wd,22)}
  live().forEach((o,i)=>{const own=L['t'+i];c.save();c.translate(OX+i*DX,OY);c.scale(SC,SC);
-  c.lineJoin='miter';c.fillStyle=WHITE;c.fill(OUT);c.strokeStyle=ends[i];c.lineWidth=10.7;c.stroke(OUT);
+  c.lineJoin='miter';c.fillStyle=WHITE;c.fill(OUT);c.strokeStyle=L['b'+i];c.lineWidth=10.7;c.stroke(OUT);
   c.fillStyle=L['b'+i];c.fill(FILL);
   if(pics[i+MAX]){const b=o.bg;c.save();c.clip(FILL);const[w,h]=fitBg(i);c.globalAlpha=b.op;c.globalCompositeOperation=b.mode;c.drawImage(bgPic(i),574-w/2+b.x,448-h/2+b.y,w,h);c.restore()}
   if(!fin&&hov=='bg'+i){const px=W()/cv.clientWidth/SC;c.save();c.clip(FILL);c.strokeStyle=L.ink;c.setLineDash([7*px,5*px]);c.lineWidth=2*px;c.translate(574,448);c.scale(.94,.955);c.translate(-574,-446);c.stroke(FILL);c.restore()}
