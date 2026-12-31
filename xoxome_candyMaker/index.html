@@ -156,7 +156,7 @@ label,.lb{font-size:12px;margin:8px 0 3px}.note,#msg{font-size:12px}.note{margin
 </aside>
 <main>
 <div class="top"><span class="hist"><button id="un" title="뒤로 (Ctrl+Z)" disabled>‹ 뒤로</button><button id="re" title="앞으로 (Ctrl+Shift+Z)" disabled>앞으로 ›</button></span><button id="lock" aria-pressed="false">이미지 잠금</button><span class="ppl"><button id="less">− 마지막 인원 삭제</button><button id="more">＋ 인원 추가</button></span>
-<div class="gd"><button id="gb" aria-controls="tip">사용 설명서</button><div class="tip" id="tip" role="tooltip"><ol><li>미리보기에서 글자를 누르면 바로 수정 가능.</li><li>가운데 원을 누르면 캐릭터 이미지, 맛 위의 작은 그림을 누르면 맛 그림을 넣을 수 있습니다.</li><li>이미지는 <b class="hl">드래그로 이동, 휠로 확대/축소</b>할 수 있습니다.</li><li>이미지 잠금을 켜면 이미지가 움직이지 않습니다.</li><li>깡통을 클릭하면 해당 깡통의 편집 기능이 활성화됩니다.</li><li>맛 이름이 길면 두 줄로 나뉩니다. 띄어쓰기를 넣으면 그 자리에서 나뉩니다.</li><li>이름과 맛은 일본어와 영문으로 적어 주세요. 한글은 전용 폰트가 없어 기본 폰트로 표시됩니다.</li><li>이미지 크기 조절 시에 <b>위아래 화살표를 누르면 10 단위로 조절</b>할 수 있습니다.</li><li><b class="hl">새로고침하면 모두 초기화</b>되니 저장 기능을 사용해 주세요!</li></ol></div></div></div>
+<div class="gd"><button id="gb" aria-controls="tip">사용 설명서</button><div class="tip" id="tip" role="tooltip"><ol><li>미리보기에서 글자를 누르면 바로 수정 가능.</li><li>가운데 원을 누르면 캐릭터 이미지, 맛 위의 작은 그림을 누르면 맛 그림을 넣을 수 있습니다.</li><li>이미지는 <b class="hl">드래그로 이동, 휠로 확대/축소</b>할 수 있습니다.</li><li>맛 그림은 메뉴의 회전 막대로 기울일 수 있습니다.</li><li>이미지 잠금을 켜면 이미지가 움직이지 않습니다.</li><li>깡통을 클릭하면 해당 깡통의 편집 기능이 활성화됩니다.</li><li>맛 이름이 길면 두 줄로 나뉩니다. 띄어쓰기를 넣으면 그 자리에서 나뉩니다.</li><li>이름과 맛은 일본어와 영문으로 적어 주세요. 한글은 전용 폰트가 없어 기본 폰트로 표시됩니다.</li><li>이미지 크기 조절 시에 <b>위아래 화살표를 누르면 10 단위로 조절</b>할 수 있습니다.</li><li><b class="hl">새로고침하면 모두 초기화</b>되니 저장 기능을 사용해 주세요!</li></ol></div></div></div>
 <div id="view"><div id="stage"><canvas id="cv" width="1700" height="1000" role="img" aria-label="페어틀 미리보기"></canvas><span id="xs"></span><input id="ed" type="text" hidden autocomplete="off" spellcheck="false" aria-label="미리보기 글자 수정"></div></div>
 <div class="bar"><button class="pri" id="save">PNG로 저장</button><label class="chk"><input type="checkbox" id="bare"> 배경 없이 저장 (투명 PNG)</label><p id="msg" role="status"></p></div>
 </main>
@@ -178,7 +178,7 @@ label,.lb{font-size:12px;margin:8px 0 3px}.note,#msg{font-size:12px}.note{margin
 const $=i=>document.getElementById(i),cv=$('cv');
 const MAX=5; // 깡통 칸은 항상 5개를 두고 S.n개만 보여 줌
 const DEF={
- n:2,cans:[0,1,2,3,4].map(()=>({name:'',flavor:'',credit:'',showCredit:true,icon:true,img:null,x:0,y:0,z:1,z0:1,flip:false,pop:true,bg:{img:null,x:0,y:0,z:1,z0:1}})),
+ n:2,cans:[0,1,2,3,4].map(()=>({name:'',flavor:'',credit:'',showCredit:true,icon:true,img:null,x:0,y:0,z:1,z0:1,flip:false,pop:true,bg:{img:null,x:0,y:0,z:1,z0:1,rot:0}})),
  col:{...Object.fromEntries([0,1,2,3,4].flatMap(i=>[['b'+i,'#8b8b8b'],['r'+i,'#3d3947'],['t'+i,'#ffffff'],['p'+i,'#ececec'],['e'+i,null]])),ink:'#3d3947',bg:'#ffffff',deco:'#5f5f5f',deco2:'#5f5f5f',deco3:null,deco4:null,deco5:null},grad:true,lock:false};
 // 칸이 비어 있을 때 보이는 예시 문구 (placeholder)
 const HINT={};for(const i of[0,1,2,3,4])Object.assign(HINT,{['name'+i]:'なまえ',['flavor'+i]:'のみもの',['credit'+i]:'커미션 출처'});
@@ -248,8 +248,10 @@ function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,name=false,px=0,
 }
 function wave(c,x0,x1,y,crest){c.beginPath();for(let x=x0;x<=x1;x+=2){const v=y-9*Math.cos((x-crest)/67.7*2*Math.PI);x==x0?c.moveTo(x,v):c.lineTo(x,v)}c.stroke()}
 const iconBase=p=>Math.min(56/p.width,60/p.height);
+// 회전축은 여백을 뺀 그림의 가운데 (그림 크기에 대한 비율)
+function hub(p){if(p.hub)return p.hub;const L=p.rows||[],ys=L.flatMap((q,y)=>q?[y]:[]);return p.hub=ys.length?[(Math.min(...ys.map(y=>L[y][0]))+Math.max(...ys.map(y=>L[y][1]))+1)/2/ROWS-.5,(ys[0]+ys[ys.length-1]+1)/2/ROWS-.5]:[0,0]}
 function icon(c,i){const p=pics[i+MAX],o=S.cans[i].bg;if(!p){c.save();c.translate(IX-167,IY-346-up[i]);ICON(c);c.restore();return}
- const s=iconBase(p)*o.z,w=p.width*s,h=p.height*s;o.x=Math.max(-w/2-50,Math.min(w/2+50,o.x));o.y=Math.max(-h/2-50,Math.min(h/2+50,o.y));c.save();c.beginPath();c.rect(CX-SIDEW,TOP,SIDEW*2,752);c.clip();c.drawImage(p,IX+o.x-w/2,IY-up[i]+o.y-h/2,w,h);c.restore()}
+ const s=iconBase(p)*o.z,w=p.width*s,h=p.height*s;o.x=Math.max(-w/2-50,Math.min(w/2+50,o.x));o.y=Math.max(-h/2-50,Math.min(h/2+50,o.y));c.save();c.beginPath();c.rect(CX-SIDEW,TOP,SIDEW*2,752);c.clip();const[hx,hy]=hub(p);c.translate(IX+o.x+hx*w,IY-up[i]+o.y+hy*h);c.rotate((o.rot||0)*Math.PI/180);c.drawImage(p,-w/2-hx*w,-h/2-hy*h,w,h);c.restore()}
 // 맛 그림은 여백을 뺀 그림이 작은 그림 자리에 꽉 차게
 function seatIcon(n){const p=pics[n],o=obj(n),L=p.rows;if(!L)return;const ys=L.flatMap((q,y)=>q?[y]:[]),a=Math.min(...ys.map(y=>L[y][0])),e=Math.max(...ys.map(y=>L[y][1]))+1,t=ys[0],b=ys[ys.length-1]+1,w=(e-a)/ROWS*p.width,h=(b-t)/ROWS*p.height;
  o.z=o.z0=Math.min(56/w,60/h)/iconBase(p);const s=iconBase(p)*o.z;o.x=-((a+e)/2/ROWS-.5)*p.width*s;o.y=-((t+b)/2/ROWS-.5)*p.height*s}
@@ -277,7 +279,7 @@ const PMAX=400,pmin=n=>n<MAX&&pics[n]&&!pics[n].clear?100:20,pct=n=>Math.round(o
 const fence=(n,p)=>Math.max(pmin(n),Math.min(PMAX,p)),resize=(n,p)=>{const o=obj(n);o.z=o.z0*fence(n,p)/100};
 function showPct(n){$('z'+n).min=pmin(n);$('z'+n).value=pct(n);if(document.activeElement!=$('zn'+n))$('zn'+n).value=pct(n)}
 // 숫자 칸: 범위 안의 값은 바로, 벗어난 값은 칸을 나갈 때 가장 가까운 값으로. 위아래 화살표로 10씩
-function numeric(el,min,max,put,show){const read=()=>{const v=parseFloat(el.value.replace(/[^\d.]/g,''));return isNaN(v)?null:Math.round(v)};
+function numeric(el,min,max,put,show){const read=()=>{const v=parseFloat(el.value.replace(min()<0?/[^\d.-]/g:/[^\d.]/g,''));return isNaN(v)?null:Math.round(v)};
  el.oninput=()=>{const v=read();if(v!=null&&v>=min()&&v<=max){put(v);show();paint()}};
  el.onchange=()=>{const v=read();if(v!=null)put(Math.max(min(),Math.min(max,v)));setTimeout(()=>{show();paint()})};el.onblur=()=>setTimeout(show);
  el.onfocus=()=>el.select();
@@ -361,7 +363,7 @@ const changed=()=>refresh();
 /* ---------- 입력 칸 ---------- */
 $('cans').innerHTML=`<div class="tabs" role="tablist" aria-label="수정할 깡통">${DEF.cans.map((_,i)=>`<button role="tab" id="tab${i}" aria-controls="pan${i}" data-tab="${i}"></button>`).join('')}</div>`+['깡통 1','깡통 2','깡통 3','깡통 4','깡통 5'].map((t,i)=>`<section role="tabpanel" id="pan${i}" aria-labelledby="tab${i}"><h2>캐릭터 이미지</h2><div class="row"><button data-pick="${i}">이미지 넣기</button><button data-flip="${i}" hidden>좌우 반전</button><button data-del="${i}" hidden>이미지 빼기</button></div>
 <div id="zb${i}" hidden><label for="zn${i}">이미지 크기</label><div class="rng"><input type="range" id="z${i}" min="20" max="400" step="1" aria-label="이미지 크기"><input type="text" id="zn${i}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="이미지 크기 숫자로 입력"><span>%</span></div><div class="row mid"><button data-mid="${i}" data-axis="x">좌우 가운데</button><button data-mid="${i}" data-axis="y">위아래 가운데</button></div><label class="chk" id="pb${i}"><input type="checkbox" id="pop${i}"> 이미지 윗부분을 원 밖으로 꺼내기</label><button id="seat${i}" style="width:100%">자동 맞춤</button><button id="same${i}" style="width:100%;margin-top:8px">이 크기를 다른 깡통에도 적용</button></div><div id="pal${i}" hidden><div class="lb">이미지에 어울리는 추천 배색</div><div class="pal">${['대표색','포인트색','파스텔','딥톤','짝꿍색'].map((v,k)=>`<button id="pal${i}-${k}" aria-pressed="false"><i></i>${v}</button>`).join('')}</div></div><label for="name${i}">이름 (일본어·영문)</label><input type="text" id="name${i}" placeholder="${HINT['name'+i]}"><label for="flavor${i}">맛</label><div class="fix"><input type="text" id="flavor${i}" placeholder="${HINT['flavor'+i]}"><span>味</span></div>${['b','r','t','p'].map(k=>colRow(COLS.find(q=>q[0]==k+i),t+' ')).join('')}
-<h2 class="sub">맛 그림</h2><label class="chk"><input type="checkbox" id="icon${i}"> 맛 그림 표시하기</label><div id="iconBox${i}"><div class="row"><button data-pick="${i+MAX}">이미지 넣기</button><button data-del="${i+MAX}" hidden>이미지 빼기</button></div><div id="zb${i+MAX}" hidden><label for="zn${i+MAX}">이미지 크기</label><div class="rng"><input type="range" id="z${i+MAX}" min="20" max="400" step="1" aria-label="맛 그림 크기"><input type="text" id="zn${i+MAX}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="맛 그림 크기 숫자로 입력"><span>%</span></div><div class="row mid"><button data-mid="${i+MAX}" data-axis="x">좌우 가운데</button><button data-mid="${i+MAX}" data-axis="y">위아래 가운데</button></div></div></div>
+<h2 class="sub">맛 그림</h2><label class="chk"><input type="checkbox" id="icon${i}"> 맛 그림 표시하기</label><div id="iconBox${i}"><div class="row"><button data-pick="${i+MAX}">이미지 넣기</button><button data-del="${i+MAX}" hidden>이미지 빼기</button></div><div id="zb${i+MAX}" hidden><label for="zn${i+MAX}">이미지 크기</label><div class="rng"><input type="range" id="z${i+MAX}" min="20" max="400" step="1" aria-label="맛 그림 크기"><input type="text" id="zn${i+MAX}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="맛 그림 크기 숫자로 입력"><span>%</span></div><label for="rn${i}">회전</label><div class="rng"><input type="range" id="ro${i}" min="-180" max="180" step="1" aria-label="맛 그림 회전"><input type="text" id="rn${i}" maxlength="4" autocomplete="off" aria-label="맛 그림 회전 각도 숫자로 입력"><span>°</span></div><div class="row mid"><button data-mid="${i+MAX}" data-axis="x">좌우 가운데</button><button data-mid="${i+MAX}" data-axis="y">위아래 가운데</button></div></div></div>
 <h2 class="sub">커미션 출처</h2><label class="chk"><input type="checkbox" id="showCredit${i}"> 깡통에 출처 표시하기</label><div class="fix" id="creditBox${i}"><span>©</span><input type="text" id="credit${i}" placeholder="${HINT['credit'+i]}" aria-label="${t} 커미션 출처"></div>${colRow(COLS.find(q=>q[0]=='e'+i),t+' ')}</section>`).join('');
 $('cols').innerHTML=COLS.slice(0,2).map(q=>colRow(q)).join('');$('decoBox').innerHTML=COLS.slice(2,7).map(q=>colRow(q)).join('');
 $('xs').innerHTML=pics.map((_,n)=>`<button class="x" data-del="${n}" aria-label="깡통 ${n%MAX+1} ${n<MAX?'캐릭터 이미지':'맛 그림'} 삭제" title="이미지 삭제" hidden></button>`).join('');
@@ -398,11 +400,13 @@ S.cans.forEach((_,i)=>PALS.forEach((_,k)=>$('pal'+i+'-'+k).onclick=()=>{const q=
 
 function look(i){const v=$('view'),f=cv.clientWidth/W();v.scrollTo({left:(OX+CX*SC+i*DX)*f-v.clientWidth/2,behavior:'smooth'})} // 좁은 화면에서 그 깡통이 보이게
 function people(n){stop();hov=null;S.n=n;sync();tab(n-1);look(n-1);refresh()}
-function sync(){layout();S.cans.forEach((o,i)=>{FIELDS.forEach(k=>$(k+i).value=o[k]);$('pop'+i).checked=o.pop;$('pb'+i).hidden=$('seat'+i).hidden=!pics[i]?.clear;$('seat'+i).disabled=S.lock;$('same'+i).disabled=S.lock||!live().some((_,j)=>j!=i&&pics[j]);$('showCredit'+i).checked=o.showCredit;$('creditBox'+i).hidden=$('r-e'+i).hidden=!o.showCredit;$('icon'+i).checked=o.icon;$('iconBox'+i).hidden=!o.icon});$('lock').setAttribute('aria-pressed',S.lock);
+function sync(){layout();S.cans.forEach((o,i)=>{FIELDS.forEach(k=>$(k+i).value=o[k]);$('pop'+i).checked=o.pop;$('pb'+i).hidden=$('seat'+i).hidden=!pics[i]?.clear;$('seat'+i).disabled=S.lock;$('same'+i).disabled=S.lock||!live().some((_,j)=>j!=i&&pics[j]);$('showCredit'+i).checked=o.showCredit;$('creditBox'+i).hidden=$('r-e'+i).hidden=!o.showCredit;$('icon'+i).checked=o.icon;$('iconBox'+i).hidden=!o.icon;$('ro'+i).disabled=$('rn'+i).disabled=S.lock;showRot(i)});$('lock').setAttribute('aria-pressed',S.lock);
  pics.forEach((p,n)=>{showPct(n);$('z'+n).disabled=$('zn'+n).disabled=S.lock;document.querySelectorAll(`[data-mid="${n}"]`).forEach(b=>b.disabled=S.lock);$('zb'+n).hidden=!p;document.querySelectorAll(`[data-flip="${n}"],[data-del="${n}"]:not(.x)`).forEach(b=>b.hidden=!p);document.querySelector(`[data-pick="${n}"]`).textContent=p?'이미지 바꾸기':'이미지 넣기'});
  COLS.forEach(([k])=>{$('c-'+k).value=colOf(k)});$('grad').checked=S.grad;$('decoBox').hidden=S.grad;pals()}
 S.cans.forEach((_,i)=>{FIELDS.forEach(k=>$(k+i).oninput=e=>set(k+i,e.target.value));$('seat'+i).onclick=()=>{const j=auto(i);sync();paint();say(j==null?'머리 폭에 맞춰 자동으로 맞췄습니다.':'크기가 같은 '+$('tab'+j).textContent+'의 이미지에 맞췄습니다.')};$('same'+i).onclick=()=>spread(i);$('pop'+i).onchange=e=>{S.cans[i].pop=e.target.checked;paint()};$('showCredit'+i).onchange=e=>{S.cans[i].showCredit=e.target.checked;sync();changed()};$('icon'+i).onchange=e=>{S.cans[i].icon=e.target.checked;sync();paint()}});
 pics.forEach((_,n)=>{$('z'+n).oninput=e=>{resize(n,+e.target.value);showPct(n);paint()};numeric($('zn'+n),()=>pmin(n),PMAX,v=>resize(n,v),()=>showPct(n))});
+const showRot=i=>{const v=S.cans[i].bg.rot||0;$('ro'+i).value=v;if(document.activeElement!=$('rn'+i))$('rn'+i).value=v};
+S.cans.forEach((_,i)=>{$('ro'+i).oninput=e=>{const v=+e.target.value;S.cans[i].bg.rot=Math.abs(v)<4?0:v;showRot(i);paint()};numeric($('rn'+i),()=>-180,180,v=>S.cans[i].bg.rot=v,()=>showRot(i))}); // 0도 근처에서는 똑바로 맞춰짐
 function tab(i){open=i;for(const n of[0,1,2,3,4]){const on=n==i;$('pan'+n).hidden=!on;$('tab'+n).setAttribute('aria-selected',on);$('tab'+n).tabIndex=on?0:-1}}
 tab(0);document.querySelector('.tabs').onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const i=Math.max(0,Math.min(S.n-1,open+(e.key=='ArrowRight'?1:-1)));tab(i);look(i);$('tab'+i).focus()}};
 const bind=(k,put)=>$('c-'+k).oninput=e=>{put(e.target.value);paint()};
@@ -419,7 +423,7 @@ let at=0;const pick=i=>{at=i;$('pick').click()};
 $('pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)put(at,f)};
 const bmp=b=>new Promise((r,j)=>{const m=new Image(),u=typeof b=='string'?b:URL.createObjectURL(b);m.onload=()=>{r(m)};m.onerror=()=>{URL.revokeObjectURL(u);j()};m.src=u});
 async function put(i,f){try{const m=await bmp(f),k=Math.min(1,2400/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(m.src);const t=document.createElement('canvas');t.width=t.height=ROWS;const tg=t.getContext('2d');tg.drawImage(c,0,0,ROWS,ROWS);const px=tg.getImageData(0,0,ROWS,ROWS).data;let see=0;const rows=Array(ROWS).fill(null);for(let q=3;q<px.length;q+=4){if(px[q]<245)see++;if(px[q]>40){const x=(q>>2)%ROWS,y=(q>>2)/ROWS|0;const q0=rows[y];rows[y]=q0?[Math.min(q0[0],x),Math.max(q0[1],x)]:[x,x]}}c.clear=see>120;c.rows=rows.some(Boolean)?rows:null;c.turn=++turn;const nat=[m.naturalWidth,m.naturalHeight];pics[i]=c;
- const o=obj(i);Object.assign(o,{img:f,aid:null,x:0,y:0,z:1,z0:1});if(i<MAX){o.flip=false;o.pop=true;o.nat=nat;if(c.clear&&c.rows)auto(i)}else{S.cans[i-MAX].icon=true;seatIcon(i)}sync();paint();say((i<MAX?'원 안에서':'맛 그림을')+' 끌면 위치, 휠이나 슬라이더로 크기를 맞출 수 있습니다.');return true}catch{say('이 이미지는 열 수 없습니다. PNG나 JPG 파일을 선택해 주십시오.')}}
+ const o=obj(i);Object.assign(o,{img:f,aid:null,x:0,y:0,z:1,z0:1});if(i<MAX){o.flip=false;o.pop=true;o.nat=nat;if(c.clear&&c.rows)auto(i)}else{S.cans[i-MAX].icon=true;o.rot=0;seatIcon(i)}sync();paint();say((i<MAX?'원 안에서':'맛 그림을')+' 끌면 위치, 휠이나 슬라이더로 크기를 맞출 수 있습니다.');return true}catch{say('이 이미지는 열 수 없습니다. PNG나 JPG 파일을 선택해 주십시오.')}}
 document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
  if(d.tab){tab(+d.tab);look(+d.tab)}if(d.pick)pick(+d.pick);if(d.mid)middle(+d.mid,d.axis);if(d.flip){const o=S.cans[d.flip],p=pics[d.flip];if(p?.clear)o.x=-o.x;o.flip=!o.flip;paint()}
  if(d.del){pics[d.del]=null;obj(+d.del).img=obj(+d.del).aid=null;sync();paint()}});
@@ -427,7 +431,7 @@ const pos=e=>{const b=cv.getBoundingClientRect(),k=W()/b.width;return[(e.clientX
 const pc=document.createElement('canvas').getContext('2d');
 const loc=(e,i)=>{const[x,y]=pos(e);return[(x-OX-i*DX)/SC,(y-OY)/SC]}; // 그 깡통 안의 좌표
 const canAt=e=>find(i=>pc.isPointInPath(OUT,...loc(e,i)));
-const body=e=>find(i=>{if(!S.cans[i].icon)return false;const[x,y]=loc(e,i),p=pics[i+MAX],o=S.cans[i].bg,s=p?iconBase(p)*o.z:0,w=p?Math.max(16,p.width*s/2):24,h=p?Math.max(16,p.height*s/2):33;return Math.abs(x-IX-(p?o.x:0))<w&&Math.abs(y-IY+up[i]-(p?o.y:0))<h}); // 맛 그림 자리
+const body=e=>find(i=>{if(!S.cans[i].icon)return false;let[x,y]=loc(e,i);const p=pics[i+MAX],o=S.cans[i].bg,s=p?iconBase(p)*o.z:0;if(p&&o.rot){const[hx,hy]=hub(p),X=IX+o.x+hx*p.width*s,Y=IY-up[i]+o.y+hy*p.height*s,t=-o.rot*Math.PI/180,u=x-X,v=y-Y;x=X+u*Math.cos(t)-v*Math.sin(t);y=Y+u*Math.sin(t)+v*Math.cos(t)}const w=p?Math.max(16,p.width*s/2):24,h=p?Math.max(16,p.height*s/2):33;return Math.abs(x-IX-(p?o.x:0))<w&&Math.abs(y-IY+up[i]-(p?o.y:0))<h}); // 맛 그림 자리
 const grab=e=>{const b=body(e);if(b>=0&&pics[b+MAX])return b+MAX;const i=hit(e);return i>=0&&pics[i]?i:-1}; // 움직일 이미지
 const spot=e=>{const b=body(e);return b>=0?b+MAX:hit(e)}; // 이미지를 넣을 자리
 const hit=e=>find(i=>{const[x,y]=loc(e,i);return Math.hypot(x-CX,y-CY)<R||poking(i,x-CX,y-CY)});
@@ -488,7 +492,7 @@ async function fillIn(v){const cans=v.cans.slice(0,MAX).map((o,i)=>({...structur
  S={n,cans,col:{...DEF.col,...v.col},grad:v.grad??true,lock:!!v.lock};
  pics.fill(null);let miss=0;
  const kept=new Set(pics.map((_,n)=>n).filter(n=>{const c=v.cans[n%MAX];return c&&(n<MAX?c:c.bg)?.z0})); // 100% 기준이 저장된 이미지
- await Promise.all(pics.map(async(_,n)=>{const o=obj(n),f=o.img;if(!f)return;const was={x:o.x,y:o.y,z:o.z,aid:o.aid||null};if(kept.has(n))was.z0=o.z0;if(n<MAX){was.flip=o.flip;was.pop=o.pop;if(o.nat)was.nat=o.nat}if(await put(n,f)){Object.assign(o,was);pics[n].turn=n;}else{o.img=o.aid=null;miss++}}));
+ await Promise.all(pics.map(async(_,n)=>{const o=obj(n),f=o.img;if(!f)return;const was={x:o.x,y:o.y,z:o.z,aid:o.aid||null};if(kept.has(n))was.z0=o.z0;if(n<MAX){was.flip=o.flip;was.pop=o.pop;if(o.nat)was.nat=o.nat}else was.rot=o.rot||0;if(await put(n,f)){Object.assign(o,was);pics[n].turn=n;}else{o.img=o.aid=null;miss++}}));
  sync();refresh();return miss}
 
 /* ---------- 저장 · 불러오기: 계정 저장소, 쓸 수 없으면 이 브라우저 ---------- */
