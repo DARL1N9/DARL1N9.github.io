@@ -193,7 +193,7 @@ function mark(c,id,x0,x1,y,h,pts){ // 수정할 수 있는 글자의 위치를 �
   if(a!=b){c.globalAlpha=.3;c.fillRect(at(a),top,at(b)-at(a),bot-top)}else if(blink)c.fillRect(at(a)-px,top,2*px,bot-top)}
  c.restore()}
 // parts: 고정 글자는 문자열, 고칠 수 있는 글자는 {id}
-function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,bold=0,name=false}={}){
+function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,bold=0,name=false,halo=null}={}){
  if(!Array.isArray(parts))parts=[parts];
  const list=parts.map(p=>typeof p=='string'?{s:p}:{s:show(p.id),id:p.id}),s=list.map(p=>p.s).join('');
  let z=fsize(c,fam,h);const ch=split(s);let pos;
@@ -206,6 +206,7 @@ function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,bold=0,name=fals
  let u=0;for(const p of list){if(p.id){const pts=[];off.forEach((o,i)=>{if(o>=u&&o<=u+p.s.length)pts.push([o-u,x0+pos[i]-(tr&&i&&i==ch.length?tr:0)])});if(pts.length)mark(c,p.id,pts[0][1],pts[pts.length-1][1],y,h,pts)}u+=p.s.length}
  const ids=list.filter(p=>p.id),ghost=!fin&&act&&ids.length==1&&ids[0].id==act.id&&!get(act.id);if(ghost)c.globalAlpha=.45;
  if(bold){c.lineWidth=bold;c.lineJoin='round';ch.forEach((q,i)=>c.strokeText(q,x0+pos[i],by))}
+ if(halo){c.save();c.strokeStyle=halo;c.lineWidth=5;c.lineJoin='round';c.strokeText(s,x0,by);c.restore()} // 뒤의 점선과 떨어져 보이게
  if(!tr)c.fillText(s,x0,by);else ch.forEach((q,i)=>c.fillText(q,x0+pos[i],by));
  c.globalAlpha=1;
 }
@@ -305,7 +306,7 @@ function draw(c,k,final){
   c.strokeStyle=c.fillStyle=tinge(mix(L.ink,WHITE,.2),L['b'+i]);c.lineWidth=3.8;c.lineCap='round';c.stroke(BARS);
   [[686,860],[704,859.3],[733.5,858.3],[763.3,857]].forEach(([x,y],n)=>{{const s=CODE[n];c.save();c.translate(x,y);c.rotate(-.05);text(c,s,0,0,F2,11,{bold:1,tr:1.1});c.restore()}});
   c.restore()});
- c.fillStyle=onBg(GRAY,L.bg);text(c,FOOT,wd/2,944,'Titillium Web',9.6,{w:700,max:1400});
+ c.fillStyle=onBg(GRAY,L.bg);text(c,FOOT,wd/2,944,'Titillium Web',9.6,{w:700,max:1400,halo:bare?null:L.bg});
 }
 let raf=0;const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;draw(cv.getContext('2d'),cv.width/W());place();crosses()})};
 function fit(){const w=Math.min(3400,Math.max(850,Math.round(cv.clientWidth*(devicePixelRatio||1))));const h=Math.round(w*1000/W());if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=Math.round(w*1000/W())}paint()}
