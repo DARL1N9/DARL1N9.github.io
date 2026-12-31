@@ -46,6 +46,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ink);margin:0}
 #ed{position:absolute;opacity:0;pointer-events:none;height:28px;padding:0;border:0;margin:0}
 #ed.pop{opacity:1;pointer-events:auto;height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:10px;background:var(--pn);box-shadow:0 6px 20px #0004;z-index:3}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px;cursor:pointer}.chk input{width:22px;height:22px;flex:none;accent-color:var(--ink)}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pal button{min-height:0;padding:6px 0 5px;font-size:12px;line-height:1.3;border-width:1px}.pal i{display:block;width:34px;height:34px;margin:0 auto 4px;border-radius:9px;box-shadow:0 0 0 1px #0002}.pal [aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);font-weight:700}
 ::placeholder{color:var(--mu);opacity:.75}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--bg)}
 .tabs button{padding-inline:4px;border-color:transparent;font-weight:700;color:var(--mu)}.tabs [aria-selected=true]{background:var(--hi);color:var(--on)}
@@ -82,7 +83,7 @@ dialog::backdrop{background:#000a}dialog img{width:100%;display:block;margin-bot
 .wc h2::before,.wc h2::after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:#fff}.wc h2::before{left:22px}.wc h2::after{right:22px}
 .wc p{margin:16px 0;word-break:keep-all}.wc a{color:light-dark(#66774a,#a9bd86);font-weight:800;text-underline-offset:3px}.wc .ck{color:light-dark(#66774a,#a9bd86)}.wc .ft{margin:18px 0 4px;font-size:13px;line-height:1.5;color:var(--mu)}.wc .rd{color:light-dark(#d6231b,#ff6b5e);font-weight:800;font-size:16px;line-height:1.5}
 #wx{margin-top:14px;padding:8px 36px}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 0 24px}main{order:-1;top:0;z-index:2;background:var(--bg);padding-bottom:10px}canvas{border-radius:0}.bar{padding:0 14px;margin-top:10px}#msg:empty{display:none}.top{margin:8px 14px;gap:8px}.top button{padding-inline:8px}.top{font-size:15px}.ppl{order:3;width:100%;margin:0}.ppl button{flex:1}#view{overflow-x:auto}#stage{width:calc(var(--r,1)*100%)}.side{margin:0 12px}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 0 24px}main{order:-1;top:0;z-index:2;background:var(--bg);padding-bottom:10px}canvas{border-radius:0}.bar{padding:0;margin-top:0;gap:4px 10px}.bar .pri{flex:1 1 100%}#mb{border-top:1px solid var(--ln);margin-top:16px;padding-top:16px}#msg{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:55;padding:11px 14px;border-radius:10px;background:var(--hi);color:var(--on);text-align:center;box-shadow:0 6px 20px #0004;pointer-events:none}#msg:empty{display:none}.top{margin:8px 14px;gap:8px}.top button{padding-inline:8px}.top{font-size:15px}.ppl{order:3;width:100%;margin:0}.ppl button{flex:1}#view{overflow-x:auto}#stage{width:calc(var(--r,1)*100%)}.side{margin:0 12px}}
 /* PC: 소솜 자료틀 메이커 ver.2와 같은 크기. 미리보기는 화면 높이에 맞춰 커짐 */
 @media(min-width:901px){
 body{font-size:14px}
@@ -151,6 +152,7 @@ label,.lb{font-size:12px;margin:8px 0 3px}.note,#msg{font-size:12px}.note{margin
 <div id="cans"></div>
 <section><h2>공통 색상</h2><div id="cols"></div><label class="chk"><input type="checkbox" id="grad"> 깡통 색상에서 꾸밈 요소 색상 추출</label><div id="decoBox"></div></section>
 <button id="reset" style="width:100%">처음 상태로 되돌리기</button>
+<div id="mb"></div>
 </aside>
 <main>
 <div class="top"><span class="hist"><button id="un" title="뒤로 (Ctrl+Z)" disabled>‹ 뒤로</button><button id="re" title="앞으로 (Ctrl+Shift+Z)" disabled>앞으로 ›</button></span><button id="lock" aria-pressed="false">이미지 잠금</button><span class="ppl"><button id="less">− 마지막 인원 삭제</button><button id="more">＋ 인원 추가</button></span>
@@ -174,20 +176,20 @@ label,.lb{font-size:12px;margin:8px 0 3px}.note,#msg{font-size:12px}.note{margin
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('cv');
-const MAX=4; // 깡통 칸은 항상 4개를 두고 S.n개만 보여 줌
+const MAX=5; // 깡통 칸은 항상 5개를 두고 S.n개만 보여 줌
 const DEF={
- n:2,cans:[0,1,2,3].map(()=>({name:'',flavor:'',credit:'',showCredit:true,icon:true,img:null,x:0,y:0,z:1,z0:1,flip:false,pop:true,bg:{img:null,x:0,y:0,z:1,z0:1}})),
- col:{...Object.fromEntries([0,1,2,3].flatMap(i=>[['b'+i,'#8b8b8b'],['r'+i,'#3d3947'],['t'+i,'#ffffff'],['p'+i,'#ececec'],['e'+i,null]])),ink:'#3d3947',bg:'#ffffff',deco:'#5f5f5f',deco2:'#5f5f5f',deco3:null,deco4:null},grad:true,lock:false};
+ n:2,cans:[0,1,2,3,4].map(()=>({name:'',flavor:'',credit:'',showCredit:true,icon:true,img:null,x:0,y:0,z:1,z0:1,flip:false,pop:true,bg:{img:null,x:0,y:0,z:1,z0:1}})),
+ col:{...Object.fromEntries([0,1,2,3,4].flatMap(i=>[['b'+i,'#8b8b8b'],['r'+i,'#3d3947'],['t'+i,'#ffffff'],['p'+i,'#ececec'],['e'+i,null]])),ink:'#3d3947',bg:'#ffffff',deco:'#5f5f5f',deco2:'#5f5f5f',deco3:null,deco4:null,deco5:null},grad:true,lock:false};
 // 칸이 비어 있을 때 보이는 예시 문구 (placeholder)
-const HINT={};for(const i of[0,1,2,3])Object.assign(HINT,{['name'+i]:'なまえ',['flavor'+i]:'のみもの',['credit'+i]:'커미션 출처'});
+const HINT={};for(const i of[0,1,2,3,4])Object.assign(HINT,{['name'+i]:'なまえ',['flavor'+i]:'のみもの',['credit'+i]:'커미션 출처'});
 const FOOT='DESIGNED BY XOXOME',F1='NicoMoji',F3='PopRumCute',F4='OwnglyphPDH',KR='Noto Sans KR';
 const FIELDS=['name','flavor','credit'];
-const COLS=[['ink','깡통 선'],['bg','바탕'],['deco','색1'],['deco2','색2'],['deco3','색3'],['deco4','색4'],...[0,1,2,3].flatMap(i=>[['b'+i,'포인트 색'],['r'+i,'원 안쪽·キ 색'],['t'+i,'큰 글자 색'],['p'+i,'라벨 바탕색'],['e'+i,'글자색']])];
+const COLS=[['ink','깡통 선'],['bg','바탕'],['deco','색1'],['deco2','색2'],['deco3','색3'],['deco4','색4'],['deco5','색5'],...[0,1,2,3,4].flatMap(i=>[['b'+i,'포인트 색'],['r'+i,'원 안쪽·キ 색'],['t'+i,'큰 글자 색'],['p'+i,'라벨 바탕색'],['e'+i,'글자색']])];
 const colRow=([k,l],who='')=>`<div class="col" id="r-${k}"><span>${l}</span><input type="color" id="c-${k}" aria-label="${who}${l}"></div>`;
-let S=structuredClone(DEF),pics=Array(MAX*2).fill(null); // 0~3 캐릭터, 4~7 맛 그림
+let S=structuredClone(DEF),pics=Array(MAX*2).fill(null); // 0~4 캐릭터, 5~9 맛 그림
 const WHITE='#ffffff';
 const obj=n=>n<MAX?S.cans[n]:S.cans[n-MAX].bg;
-const DECO=['deco','deco2','deco3','deco4'],decoOf=i=>S.col[DECO[i]]||decoOf(i-1); // 아직 안 고른 색은 앞의 색을 따라감
+const DECO=['deco','deco2','deco3','deco4','deco5'],decoOf=i=>S.col[DECO[i]]||decoOf(i-1); // 아직 안 고른 색은 앞의 색을 따라감
 const colOf=k=>S.col[k]||(k[0]=='e'?S.col['p'+k[1]]:decoOf(DECO.indexOf(k))); // 출처 글자색은 따로 고르기 전까지 라벨 바탕색을 따라감
 const live=()=>S.cans.slice(0,S.n),find=f=>{const i=live().findIndex((_,i)=>f(i));return i}; // 보이는 깡통
 const W=()=>1700+Math.round((S.n-2)*DX); // 그림 가로
@@ -212,8 +214,8 @@ function fsize(c,fam,h){ // 대문자 높이를 h로 맞추는 글자 크기
 const seg=window.Intl?.Segmenter?new Intl.Segmenter('ko'):null,split=s=>seg?[...seg.segment(s)].map(x=>x.segment):[...s];
 /* 글자 수정: act = 수정 중, hov = 마우스가 올라간 글자, recs = 화면에 그려진 글자 위치 */
 let act=null,hov=null,recs=[],fin=false,blink=true;const ed=$('ed');
-const get=id=>{const m=id.match(/^([a-z]+)([0-3])$/);return m?S.cans[m[2]][m[1]]:S[id]};
-function set(id,v){const m=id.match(/^([a-z]+)([0-3])$/);if(m)S.cans[m[2]][m[1]]=v;else S[id]=v;if($(id).value!==v)$(id).value=v;if(act?.id==id&&ed.value!==v)ed.value=v;changed()}
+const get=id=>{const m=id.match(/^([a-z]+)([0-4])$/);return m?S.cans[m[2]][m[1]]:S[id]};
+function set(id,v){const m=id.match(/^([a-z]+)([0-4])$/);if(m)S.cans[m[2]][m[1]]=v;else S[id]=v;if($(id).value!==v)$(id).value=v;if(act?.id==id&&ed.value!==v)ed.value=v;changed()}
 const show=id=>get(id)||HINT[id];
 const small=h=>h*SC*cv.clientWidth/W()<8;
 function mark(c,id,x0,x1,y,h,pts,ln={}){ // 수정할 수 있는 글자의 위치를 기록하고 테두리·커서를 그림
@@ -342,7 +344,7 @@ function halve(c,s){c.save();c.font=`28px "${F3}","${KR}",sans-serif`;const w=t=
  if(full>114&&gaps.length)gaps.forEach(m=>tryAt(m.index,m.index+m[0].length,0));
  else if(full>143){const cut=new Set(words?[...words.segment(s)].map(q=>q.index):[]);let n=0,last='';for(const q of split(s)){if(n){const a=kind(last),b=kind(q);if(!(a==4&&b==4))tryAt(n,n,cut.has(n)||a!=b&&!(a==3&&b==1)?0:16)}n+=q.length;last=q.slice(-1)}}
  c.restore();return best}
-const up=[0,0,0,0]; // 두 줄일 때 맛 그림을 올리는 높이
+const up=[0,0,0,0,0]; // 두 줄일 때 맛 그림을 올리는 높이
 function taste(c,i){const id='flavor'+i,s=show(id),h=halve(c,s);if(!h){text(c,[{id}],IX,403,F3,23,{px:28,max:114});text(c,'味',IX,436.5,F3,23,{px:28});return}
  const z=Math.min(24,108/h.w*28),bw=h.w*z/28,g=z*.83,y=[389-(24-z)*.35,414-(24-z)*.65],box=[IX-bw/2,y[0]-g*1.12,bw,y[1]-y[0]+g*1.32];
  text(c,[{id,s:s.slice(0,h.a),from:0,ln:{of:2,lo:0,hi:h.b,box}}],IX,y[0],F3,g,{px:z});text(c,[{id,s:s.slice(h.b),from:h.b,ln:{of:2,lo:h.b,hi:1e9}}],IX,y[1],F3,g,{px:z});text(c,'味',IX,440,F3,20,{px:24})}
@@ -357,30 +359,60 @@ const refresh=()=>{paint();fonts().then(()=>{for(const k in cap)delete cap[k];pa
 const changed=()=>refresh();
 
 /* ---------- 입력 칸 ---------- */
-$('cans').innerHTML=`<div class="tabs" role="tablist" aria-label="수정할 깡통">${DEF.cans.map((_,i)=>`<button role="tab" id="tab${i}" aria-controls="pan${i}" data-tab="${i}"></button>`).join('')}</div>`+['깡통 1','깡통 2','깡통 3','깡통 4'].map((t,i)=>`<section role="tabpanel" id="pan${i}" aria-labelledby="tab${i}"><h2>캐릭터 이미지</h2><div class="row"><button data-pick="${i}">이미지 넣기</button><button data-flip="${i}" hidden>좌우 반전</button><button data-del="${i}" hidden>이미지 빼기</button></div>
-<div id="zb${i}" hidden><label for="zn${i}">이미지 크기</label><div class="rng"><input type="range" id="z${i}" min="20" max="400" step="1" aria-label="이미지 크기"><input type="text" id="zn${i}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="이미지 크기 숫자로 입력"><span>%</span></div><div class="row mid"><button data-mid="${i}" data-axis="x">좌우 가운데</button><button data-mid="${i}" data-axis="y">위아래 가운데</button></div><label class="chk" id="pb${i}"><input type="checkbox" id="pop${i}"> 이미지 윗부분을 원 밖으로 꺼내기</label><button id="seat${i}" style="width:100%">자동 맞춤</button><button id="same${i}" style="width:100%;margin-top:8px">이 크기를 다른 깡통에도 적용</button></div><label for="name${i}">이름 (일본어·영문)</label><input type="text" id="name${i}" placeholder="${HINT['name'+i]}"><label for="flavor${i}">맛</label><div class="fix"><input type="text" id="flavor${i}" placeholder="${HINT['flavor'+i]}"><span>味</span></div>${['b','r','t','p'].map(k=>colRow(COLS.find(q=>q[0]==k+i),t+' ')).join('')}
+$('cans').innerHTML=`<div class="tabs" role="tablist" aria-label="수정할 깡통">${DEF.cans.map((_,i)=>`<button role="tab" id="tab${i}" aria-controls="pan${i}" data-tab="${i}"></button>`).join('')}</div>`+['깡통 1','깡통 2','깡통 3','깡통 4','깡통 5'].map((t,i)=>`<section role="tabpanel" id="pan${i}" aria-labelledby="tab${i}"><h2>캐릭터 이미지</h2><div class="row"><button data-pick="${i}">이미지 넣기</button><button data-flip="${i}" hidden>좌우 반전</button><button data-del="${i}" hidden>이미지 빼기</button></div>
+<div id="zb${i}" hidden><label for="zn${i}">이미지 크기</label><div class="rng"><input type="range" id="z${i}" min="20" max="400" step="1" aria-label="이미지 크기"><input type="text" id="zn${i}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="이미지 크기 숫자로 입력"><span>%</span></div><div class="row mid"><button data-mid="${i}" data-axis="x">좌우 가운데</button><button data-mid="${i}" data-axis="y">위아래 가운데</button></div><label class="chk" id="pb${i}"><input type="checkbox" id="pop${i}"> 이미지 윗부분을 원 밖으로 꺼내기</label><button id="seat${i}" style="width:100%">자동 맞춤</button><button id="same${i}" style="width:100%;margin-top:8px">이 크기를 다른 깡통에도 적용</button></div><div id="pal${i}" hidden><div class="lb">이미지에 어울리는 추천 배색</div><div class="pal">${['대표색','포인트색','파스텔','딥톤','짝꿍색'].map((v,k)=>`<button id="pal${i}-${k}" aria-pressed="false"><i></i>${v}</button>`).join('')}</div></div><label for="name${i}">이름 (일본어·영문)</label><input type="text" id="name${i}" placeholder="${HINT['name'+i]}"><label for="flavor${i}">맛</label><div class="fix"><input type="text" id="flavor${i}" placeholder="${HINT['flavor'+i]}"><span>味</span></div>${['b','r','t','p'].map(k=>colRow(COLS.find(q=>q[0]==k+i),t+' ')).join('')}
 <h2 class="sub">맛 그림</h2><label class="chk"><input type="checkbox" id="icon${i}"> 맛 그림 표시하기</label><div id="iconBox${i}"><div class="row"><button data-pick="${i+MAX}">이미지 넣기</button><button data-del="${i+MAX}" hidden>이미지 빼기</button></div><div id="zb${i+MAX}" hidden><label for="zn${i+MAX}">이미지 크기</label><div class="rng"><input type="range" id="z${i+MAX}" min="20" max="400" step="1" aria-label="맛 그림 크기"><input type="text" id="zn${i+MAX}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="맛 그림 크기 숫자로 입력"><span>%</span></div><div class="row mid"><button data-mid="${i+MAX}" data-axis="x">좌우 가운데</button><button data-mid="${i+MAX}" data-axis="y">위아래 가운데</button></div></div></div>
 <h2 class="sub">커미션 출처</h2><label class="chk"><input type="checkbox" id="showCredit${i}"> 깡통에 출처 표시하기</label><div class="fix" id="creditBox${i}"><span>©</span><input type="text" id="credit${i}" placeholder="${HINT['credit'+i]}" aria-label="${t} 커미션 출처"></div>${colRow(COLS.find(q=>q[0]=='e'+i),t+' ')}</section>`).join('');
-$('cols').innerHTML=COLS.slice(0,2).map(q=>colRow(q)).join('');$('decoBox').innerHTML=COLS.slice(2,6).map(q=>colRow(q)).join('');
+$('cols').innerHTML=COLS.slice(0,2).map(q=>colRow(q)).join('');$('decoBox').innerHTML=COLS.slice(2,7).map(q=>colRow(q)).join('');
 $('xs').innerHTML=pics.map((_,n)=>`<button class="x" data-del="${n}" aria-label="깡통 ${n%MAX+1} ${n<MAX?'캐릭터 이미지':'맛 그림'} 삭제" title="이미지 삭제" hidden></button>`).join('');
 let open=0;
 function layout(){const n=S.n;DECO.forEach((d,i)=>$('r-'+d).hidden=i>=n);S.cans.forEach((_,i)=>{const b=$('tab'+i);b.hidden=i>=n;b.textContent=n==2?['왼쪽 깡통','오른쪽 깡통'][i]||'':'깡통 '+(i+1)});
  cv.style.aspectRatio=W()+'/1000';document.documentElement.style.setProperty('--r',W()/1700);$('less').disabled=n<=2;$('more').disabled=n>=MAX;$('more').textContent=`＋ 인원 추가 (${n}/${MAX})`;if(open>=n)tab(n-1);fit()}
+/* ---------- 추천 배색: 이미지에서 색을 뽑아 계산 (이미지는 밖으로 나가지 않음) ---------- */
+const PALS=['대표색','포인트색','파스텔','딥톤','짝꿍색'];
+const toLab=(r,g,b)=>{const f=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;r=f(r);g=f(g);b=f(b);const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
+const hexLab=h=>toLab(...[1,3,5].map(q=>parseInt(h.slice(q,q+2),16)));
+// 밝기 L, 선명도 C를 정해 같은 계열의 색을 만듦. 화면에 없는 색이면 선명도를 낮춤
+function shade([,a,b],L,C){const h=Math.atan2(b,a);for(;;C-=.004){if(C<0)C=0;const x=C*Math.cos(h),y=C*Math.sin(h),l=(L+.3963377774*x+.2158037573*y)**3,m=(L-.1055613458*x-.0638541728*y)**3,s=(L-.0894841775*x-1.291485548*y)**3,v=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+ if(!C||v.every(q=>q>-.002&&q<1.002))return'#'+v.map(q=>{q=Math.max(0,Math.min(1,q));q=q<=.0031308?q*12.92:1.055*q**(1/2.4)-.055;return Math.round(q*255).toString(16).padStart(2,'0')}).join('')}}
+const chr=c=>Math.hypot(c[1],c[2]),gap=(p,q)=>Math.hypot((p[0]-q[0])*.5,p[1]-q[1],p[2]-q[2]),keep=(c,lo,hi,max=.17)=>shade(c,Math.max(lo,Math.min(hi,c[0])),Math.min(max,chr(c)));
+const vivid=c=>{const C=chr(c),k=C<.075?.075/C:1;return[c[0],c[1]*k,c[2]*k]}; // 눈 색처럼 작고 옅은 색은 조금 또렷하게
+function tones(p){if(p.tones)return p.tones;const N=80,k=N/Math.max(p.width,p.height),w=Math.max(1,Math.round(p.width*k)),h=Math.max(1,Math.round(p.height*k)),t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(p,0,0,w,h);const d=g.getImageData(0,0,w,h).data,at=(x,y)=>{const q=(y*w+x)*4;return toLab(d[q],d[q+1],d[q+2])};
+ let back=null;if(!p.clear){const e=[at(0,0),at(w-1,0),at(0,h-1),at(w-1,h-1)];for(const c of e)if(e.filter(q=>gap(c,q)<.05).length>=3)back=c} // 단색 배경은 빼고 셈
+ const bins=new Map(),hue=Array.from({length:36},()=>[0,0,0,0]);let all=0;for(let q=0;q<d.length;q+=4){if(d[q+3]<200)continue;const c=toLab(d[q],d[q+1],d[q+2]);if(back&&gap(back,c)<.05)continue;all++;const C=chr(c),H=(Math.atan2(c[2],c[1])*180/Math.PI+360)%360;if(C>.03&&!(H>12&&H<80&&C<.1)&&c[0]>.2){const o=hue[Math.floor(H/10)];o[0]++;c.forEach((v,i)=>o[i+1]+=v)}const id=c.map((v,i)=>Math.round(v/(i?.035:.07))).join(),o=bins.get(id)||[0,0,0,0];o[0]++;c.forEach((v,i)=>o[i+1]+=v);bins.set(id,o)}
+ const L=[];[...bins.values()].sort((a,b)=>b[0]-a[0]).forEach(o=>{const c=[1,2,3].map(i=>o[i]/o[0]),hit=L.filter(q=>gap(q.c,c)<.075).sort((a,b)=>gap(a.c,c)-gap(b.c,c))[0];if(hit){const n=hit.n+o[0];hit.c=hit.c.map((v,i)=>(v*hit.n+c[i]*o[0])/n);hit.n=n}else L.push({c,n:o[0]})});
+ L.forEach(q=>{const C=chr(q.c),H=Math.atan2(q.c[2],q.c[1])*180/Math.PI,l=q.c[0];q.s=q.n/Math.max(1,all);q.skin=l>.74&&C>.012&&C<.115&&H>15&&H<85;q.w=q.skin?.06:l>.93&&C<.03?.05:l<.27&&C<.04?.45:1});
+ const top=L.reduce((a,q)=>!a||q.s*q.w*(.6+4*chr(q.c))>a.s*a.w*(.6+4*chr(a.c))?q:a,null),m=top?top.c:[.6,0,0]; // 대표색: 넓고 또렷한 색 (피부·흰색·선은 덜 셈)
+ const ac=L.filter(q=>!q.skin&&q.s>=.003&&chr(q.c)>=.026&&gap(q.c,m)>=.055).sort((a,b)=>chr(b.c)*b.s**.35-chr(a.c)*a.s**.35)[0],near=hue.map((_,i)=>[-1,0,1].map(d=>hue[(i+d+36)%36]).reduce((a,o)=>a.map((v,q)=>v+o[q]),[0,0,0,0])).filter(o=>o[0]>=all*.003&&gap([1,2,3].map(q=>o[q]/o[0]),m)>=.03).sort((a,b)=>b[0]-a[0])[0], // 회색에 묻힌 눈 색 등
+  hid=ac?ac.c:near&&[1,2,3].map(q=>near[q]/near[0]),a=hid?vivid(hid):[m[0]>.6?m[0]-.26:m[0]+.26,m[1],m[2]];
+ return p.tones={m,a}}
+const mate=i=>{const j=i%2?i-1:i+1<S.n?i+1:i-1,b=S.col['b'+j];return b!=DEF.col['b'+j]?b:pics[j]?keep(tones(pics[j]).m,...FIT):null}; // 옆 깡통의 색
+const FIT=[.53,.74];
+function recipe(i,k){const{m,a}=tones(pics[i]),x=chr(a)>chr(m)?a:m,pair=k==4?mate(i):null;if(k==4&&!pair)return null;
+ const b=k==1?keep(a,...FIT):k==2?shade(x,.77,Math.min(.1,chr(x)*.85)):k==3?shade(m,.4,Math.min(.11,chr(m))):keep(m,...FIT);
+ let r=pair||(k==1?keep(m,...FIT):k==2?shade(x,.46,Math.min(.1,chr(x))):keep(a,...FIT));const p=hexLab(b),q=hexLab(r);if(!pair&&gap(p,q)<.07)r=shade(q,p[0]>.6?p[0]-.24:p[0]+.24,chr(q));
+ return{b,r,t:'#ffffff',p:k==2?shade(x,.955,Math.min(.018,chr(x)*.2)):'#ececec'}}
+const chip=q=>`radial-gradient(circle,${q.r} 0 40%,${q.b} 43%)`;
+function pals(){S.cans.forEach((_,i)=>{const on=!!pics[i]&&i<S.n;$('pal'+i).hidden=!on;if(on)PALS.forEach((_,k)=>{const e=$('pal'+i+'-'+k),q=recipe(i,k);e.hidden=!q;if(!q)return;e.firstChild.style.background=chip(q);e.setAttribute('aria-pressed',Object.keys(q).every(c=>S.col[c+i]==q[c]))})})}
+S.cans.forEach((_,i)=>PALS.forEach((_,k)=>$('pal'+i+'-'+k).onclick=()=>{const q=recipe(i,k);if(!q)return;for(const c in q)S.col[c+i]=q[c];sync();paint();say(`추천 배색(${PALS[k]})을 적용했습니다. 되돌리려면 뒤로 버튼을 눌러 주십시오.`)}));
+
 function look(i){const v=$('view'),f=cv.clientWidth/W();v.scrollTo({left:(OX+CX*SC+i*DX)*f-v.clientWidth/2,behavior:'smooth'})} // 좁은 화면에서 그 깡통이 보이게
 function people(n){stop();hov=null;S.n=n;sync();tab(n-1);look(n-1);refresh()}
 function sync(){layout();S.cans.forEach((o,i)=>{FIELDS.forEach(k=>$(k+i).value=o[k]);$('pop'+i).checked=o.pop;$('pb'+i).hidden=$('seat'+i).hidden=!pics[i]?.clear;$('seat'+i).disabled=S.lock;$('same'+i).disabled=S.lock||!live().some((_,j)=>j!=i&&pics[j]);$('showCredit'+i).checked=o.showCredit;$('creditBox'+i).hidden=$('r-e'+i).hidden=!o.showCredit;$('icon'+i).checked=o.icon;$('iconBox'+i).hidden=!o.icon});$('lock').setAttribute('aria-pressed',S.lock);
  pics.forEach((p,n)=>{showPct(n);$('z'+n).disabled=$('zn'+n).disabled=S.lock;document.querySelectorAll(`[data-mid="${n}"]`).forEach(b=>b.disabled=S.lock);$('zb'+n).hidden=!p;document.querySelectorAll(`[data-flip="${n}"],[data-del="${n}"]:not(.x)`).forEach(b=>b.hidden=!p);document.querySelector(`[data-pick="${n}"]`).textContent=p?'이미지 바꾸기':'이미지 넣기'});
- COLS.forEach(([k])=>{$('c-'+k).value=colOf(k)});$('grad').checked=S.grad;$('decoBox').hidden=S.grad}
+ COLS.forEach(([k])=>{$('c-'+k).value=colOf(k)});$('grad').checked=S.grad;$('decoBox').hidden=S.grad;pals()}
 S.cans.forEach((_,i)=>{FIELDS.forEach(k=>$(k+i).oninput=e=>set(k+i,e.target.value));$('seat'+i).onclick=()=>{const j=auto(i);sync();paint();say(j==null?'머리 폭에 맞춰 자동으로 맞췄습니다.':'크기가 같은 '+$('tab'+j).textContent+'의 이미지에 맞췄습니다.')};$('same'+i).onclick=()=>spread(i);$('pop'+i).onchange=e=>{S.cans[i].pop=e.target.checked;paint()};$('showCredit'+i).onchange=e=>{S.cans[i].showCredit=e.target.checked;sync();changed()};$('icon'+i).onchange=e=>{S.cans[i].icon=e.target.checked;sync();paint()}});
 pics.forEach((_,n)=>{$('z'+n).oninput=e=>{resize(n,+e.target.value);showPct(n);paint()};numeric($('zn'+n),()=>pmin(n),PMAX,v=>resize(n,v),()=>showPct(n))});
-function tab(i){open=i;for(const n of[0,1,2,3]){const on=n==i;$('pan'+n).hidden=!on;$('tab'+n).setAttribute('aria-selected',on);$('tab'+n).tabIndex=on?0:-1}}
+function tab(i){open=i;for(const n of[0,1,2,3,4]){const on=n==i;$('pan'+n).hidden=!on;$('tab'+n).setAttribute('aria-selected',on);$('tab'+n).tabIndex=on?0:-1}}
 tab(0);document.querySelector('.tabs').onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const i=Math.max(0,Math.min(S.n-1,open+(e.key=='ArrowRight'?1:-1)));tab(i);look(i);$('tab'+i).focus()}};
 const bind=(k,put)=>$('c-'+k).oninput=e=>{put(e.target.value);paint()};
-COLS.forEach(([k])=>bind(k,v=>{S.col[k]=/^e\d/.test(k)&&v==S.col['p'+k[1]]?null:v;if(/^p\d/.test(k))$('c-e'+k[1]).value=colOf('e'+k[1]);if(DECO.includes(k))DECO.forEach((d,i)=>$('c-'+d).value=decoOf(i))}));
+COLS.forEach(([k])=>bind(k,v=>{S.col[k]=/^e\d/.test(k)&&v==S.col['p'+k[1]]?null:v;if(/^p\d/.test(k))$('c-e'+k[1]).value=colOf('e'+k[1]);if(DECO.includes(k))DECO.forEach((d,i)=>$('c-'+d).value=decoOf(i));if(/^[a-z]\d/.test(k))pals()}));
 $('more').onclick=()=>{if(S.n<MAX)people(S.n+1)};$('less').onclick=()=>{if(S.n>2){people(S.n-1);say('마지막 인원을 삭제했습니다. 바로 다시 추가하면 내용이 돌아옵니다.')}};
 $('lock').onclick=()=>{S.lock=!S.lock;sync();paint();say(S.lock?'이미지를 잠갔습니다. 끌거나 휠을 돌려도 움직이지 않습니다.':'이미지 잠금을 풀었습니다.')};
 $('grad').onchange=e=>{S.grad=e.target.checked;sync();paint()};
-const say=t=>$('msg').textContent=t;
+const mob=matchMedia('(max-width:900px)'); // 휴대폰에서는 저장 영역이 메뉴 맨 아래로, 안내 문구는 잠깐 떴다 사라짐
+const dock=()=>(mob.matches?$('mb'):document.querySelector('main')).append(document.querySelector('.bar'));mob.addEventListener('change',dock);dock();
+let mute;const say=t=>{$('msg').textContent=t;clearTimeout(mute);if(t&&mob.matches)mute=setTimeout(()=>$('msg').textContent='',4500)};
 
 /* ---------- 이미지 ---------- */
 let at=0;const pick=i=>{at=i;$('pick').click()};
@@ -401,7 +433,7 @@ const spot=e=>{const b=body(e);return b>=0?b+MAX:hit(e)}; // 이미지를 넣을
 const hit=e=>find(i=>{const[x,y]=loc(e,i);return Math.hypot(x-CX,y-CY)<R||poking(i,x-CX,y-CY)});
 function poking(i,x,y){if(!popOn(i)||y<TOP-CY||Math.abs(x)>SIDEW||y>0&&y>sides(i)[x<0?0:1].y)return false;const p=pics[i],o=S.cans[i],s=baseOf(p)*o.z,u=(x-o.x)/s*(o.flip?-1:1)+p.width/2,v=(y-o.y)/s+p.height/2;return u>=0&&v>=0&&u<p.width&&v<p.height&&p.getContext('2d').getImageData(u|0,v|0,1,1).data[3]>40}
 /* 미리보기에서 글자 바로 고치기 */
-const ORDER=[0,1,2,3].flatMap(i=>['name','flavor','credit'].map(k=>k+i));
+const ORDER=[0,1,2,3,4].flatMap(i=>['name','flavor','credit'].map(k=>k+i));
 function near(e,tol){const[X,Y]=pos(e);let best=null,bd=tol*W()/cv.clientWidth;for(const q of recs){const p=q.inv.transformPoint({x:X*q.k,y:Y*q.k}),dx=Math.max(q.x0-p.x,0,p.x-q.x1),dy=Math.max(q.y-q.h*1.15-p.y,0,p.y-q.y-q.h*.2),d=Math.hypot(dx,dy);if(d<=bd){bd=d;best={q,x:p.x}}}return best}
 const word=e=>near(e,3)||(hit(e)>=0||body(e)>=0?null:near(e,e.pointerType=='touch'?16:8));
 const idx=(q,x)=>{let b=0,m=1e9;for(const[u,v]of q.pts){const d=Math.abs(v-x);if(d<m){m=d;b=u}}return b};
