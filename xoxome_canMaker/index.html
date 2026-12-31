@@ -53,6 +53,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ink);margin:0}
 .note{margin:8px 0 0;font-size:14px;color:var(--mu)}
 #lock{background:var(--pn)}#lock[aria-pressed=true]{background:#e0482f;border-color:#e0482f;color:#fff;font-weight:700}
 input:disabled{opacity:.4}
+.rng{display:flex;align-items:center;gap:6px}.rng input[type=range]{flex:1}.rng input[type=text]{width:58px;flex:none;text-align:right;padding-inline:6px}
 .fix{display:flex;align-items:center;gap:8px}.fix input{flex:1}.fix input+span+input{margin-left:4px}
 dialog{border:0;border-radius:14px;background:var(--pn);color:var(--ink);max-width:min(1100px,94vw);padding:18px}
 dialog::backdrop{background:#000a}dialog img{width:100%;display:block;margin-bottom:12px}dialog p{margin:0 0 12px}
@@ -73,7 +74,7 @@ dialog::backdrop{background:#000a}dialog img{width:100%;display:block;margin-bot
 .md,.wl{display:none;position:fixed;inset:0;z-index:60;background:#0008;align-items:center;justify-content:center;padding:16px}.md.on,.wl.on{display:flex}
 .mc{background:var(--pn);border-radius:14px;padding:18px;width:min(460px,100%);max-height:80vh;display:flex;flex-direction:column}.mc h2{margin:0}
 #ml{overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:8px}
-.it{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.it .nm{flex:1 1 120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.it .dt{font-size:13px;color:var(--mu)}
+.it{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.it .nm{flex:1 1 60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.it .dt{font-size:13px;color:var(--mu)}
 .it .go{background:#f4f4f4;border-color:#dcdcd8;color:#222;font-weight:800}.it .arm{background:#ffd9e0;border-color:#f2b5c1;color:#222;font-weight:700}
 .wc{background:var(--pn);border-radius:16px;padding:0 28px 30px;width:min(480px,100%);max-height:90vh;overflow:auto;text-align:center;font-size:14px;line-height:1.8;box-shadow:0 12px 40px #0005}
 .wc h2{position:relative;margin:0 -28px 30px;padding:24px 50px;background:#7a8b5c;color:#fff;font-size:22px;line-height:1.3;word-break:keep-all}
@@ -89,7 +90,7 @@ main{top:16px}.side{padding:14px;border:1px solid var(--ln);border-radius:12px}
 button{min-height:0;border-width:1px;border-radius:8px;padding:5px 9px}
 .row button,.side>button{padding-block:6px}.sl{gap:6px}.sl button{padding:8px}
 input[type=text],select{height:35px;padding:0 9px;border-width:1px;border-radius:8px}
-input[type=range]{height:24px}
+input[type=range]{height:24px}.rng input[type=text]{width:46px;height:28px}
 h1{font-size:23px;margin-bottom:8px}.sp{margin-bottom:8px}h2{font-size:14px;margin-bottom:6px}
 section{border-top-width:1px;padding:12px 0}h2.sub{border-top-width:1px;margin-top:10px;padding-top:12px}
 label,.lb{font-size:12px;margin:8px 0 3px}.note,#msg{font-size:12px}.note{margin-top:6px}.sl+.note{margin-bottom:10px}
@@ -139,7 +140,7 @@ label,.lb{font-size:12px;margin:8px 0 3px}.note,#msg{font-size:12px}.note{margin
 const $=i=>document.getElementById(i),cv=$('cv');
 const MAX=4; // 캔 칸은 항상 4개를 두고 S.n개만 보여 줌
 const DEF={
- n:2,cans:[0,1,2,3].map(()=>({name:'',flavor:'',ml:'',kcal:'',credit:'',showCredit:true,img:null,x:0,y:0,z:1,flip:false,pop:true,bg:{img:null,x:0,y:0,z:1,op:1,mode:'overlay',tint:false,tc:'#ffffff'}})),
+ n:2,cans:[0,1,2,3].map(()=>({name:'',flavor:'',ml:'',kcal:'',credit:'',showCredit:true,img:null,x:0,y:0,z:1,z0:1,flip:false,pop:true,bg:{img:null,x:0,y:0,z:1,z0:1,op:1,mode:'overlay',tint:false,tc:'#ffffff'}})),
  col:{b0:'#949494',b1:'#949494',b2:'#949494',b3:'#949494',t0:'#3d3947',t1:'#3d3947',t2:'#3d3947',t3:'#3d3947',r0:'#5f5f5f',r1:'#5f5f5f',r2:'#5f5f5f',r3:'#5f5f5f',e0:null,e1:null,e2:null,e3:null,ink:'#3d3947',bg:'#ffffff',deco:'#5f5f5f',deco2:'#5f5f5f',deco3:null,deco4:null},grad:true,lock:false};
 // 칸이 비어 있을 때 보이는 예시 문구 (placeholder)
 const HINT={name0:'NAME',flavor0:'Bonbon',ml0:'157',kcal0:'48',name1:'NAME',flavor1:'Punch',ml1:'155',kcal1:'47',name2:'NAME',flavor2:'Grape',ml2:'153',kcal2:'46',name3:'NAME',flavor3:'Lemon',ml3:'151',kcal3:'45'};
@@ -188,12 +189,13 @@ function mark(c,id,x0,x1,y,h,pts){ // 수정할 수 있는 글자의 위치를 �
   if(a!=b){c.globalAlpha=.3;c.fillRect(at(a),top,at(b)-at(a),bot-top)}else if(blink)c.fillRect(at(a)-px,top,2*px,bot-top)}
  c.restore()}
 // parts: 고정 글자는 문자열, 고칠 수 있는 글자는 {id}
-function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,bold=0}={}){
+function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,bold=0,name=false}={}){
  if(!Array.isArray(parts))parts=[parts];
  const list=parts.map(p=>typeof p=='string'?{s:p}:{s:show(p.id),id:p.id}),s=list.map(p=>p.s).join('');
  let z=fsize(c,fam,h);const ch=split(s);let pos;
  const lay=()=>{c.font=`${w} ${z}px "${fam}","Noto Sans KR","Noto Sans CJK KR",sans-serif`;pos=[0];let str='',n=0;for(const q of ch){str+=q;n=tr?n+c.measureText(q).width+tr:c.measureText(str).width;pos.push(n)}return Math.max(0,n-(ch.length?tr:0))};
- let t=lay();if(t>max){const k=max/t;z*=k;tr*=k;t=lay()}
+ let t=lay();if(name&&t>max&&ch.length>1){tr=Math.max(0,tr-(t-max)/(ch.length-1));if(tr<.05)tr=0;t=lay()}
+ if(t>max+.01){const k=max/t;z*=k;tr*=k;t=lay();if(name){y-=h*(1-k)/2;h*=k}}
  c.textAlign='left';c.textBaseline='alphabetic';
  const x0=al=='center'?x-t/2:al=='right'?x-t:x,by=y-cap[fam].d*z/100;
  const off=[0];for(const q of ch)off.push(off[off.length-1]+q.length);
@@ -227,9 +229,20 @@ function fitPic(i){const p=pics[i],o=S.cans[i],s=baseOf(p)*o.z,w=p.width*s,h=p.h
 /* 같은 크기의 그림은 한 세트: 먼저 넣은 캔의 배율과 높이를 따라감 */
 let turn=100;const real=i=>baseOf(pics[i])*pics[i].width/S.cans[i].nat[0]; // z가 1일 때 원본 1픽셀이 그려지는 크기
 const twin=(i,j)=>S.cans[i].nat[0]==S.cans[j].nat[0]&&S.cans[i].nat[1]==S.cans[j].nat[1];
-function match(i,j){const o=S.cans[i],want=real(j)*S.cans[j].z/real(i),z=Math.max(pics[i].clear?.2:1,Math.min(4,want));o.z=z;if(twin(i,j)&&pics[i].clear==pics[j].clear)o.y=S.cans[j].y;return Math.abs(z-want)<.005}
+// 화면에 보이는 크기는 이미지를 넣었을 때의 크기를 100%로 셈. 배경 있는 캐릭터 이미지는 원을 채우도록 100%부터
+const PMAX=400,pmin=n=>n<MAX&&pics[n]&&!pics[n].clear?100:20,pct=n=>Math.round(obj(n).z/obj(n).z0*100);
+const fence=(n,p)=>Math.max(pmin(n),Math.min(PMAX,p)),resize=(n,p)=>{const o=obj(n);o.z=o.z0*fence(n,p)/100};
+function showPct(n){$('z'+n).min=pmin(n);$('z'+n).value=pct(n);if(document.activeElement!=$('zn'+n))$('zn'+n).value=pct(n)}
+function showOp(i){const v=Math.round(S.cans[i].bg.op*100);$('op'+i).value=v;if(document.activeElement!=$('opn'+i))$('opn'+i).value=v}
+// 숫자 칸: 범위 안의 값은 바로, 벗어난 값은 칸을 나갈 때 가장 가까운 값으로. 위아래 화살표로 10씩
+function numeric(el,min,max,put,show){const read=()=>{const v=parseFloat(el.value.replace(/[^\d.]/g,''));return isNaN(v)?null:Math.round(v)};
+ el.oninput=()=>{const v=read();if(v!=null&&v>=min()&&v<=max){put(v);show();paint()}};
+ el.onchange=el.onblur=()=>{const v=read();if(v!=null)put(Math.max(min(),Math.min(max,v)));setTimeout(()=>{show();paint()})};
+ el.onfocus=()=>el.select();
+ el.onkeydown=e=>{if(e.key=='Enter')el.blur();const d=e.key=='ArrowUp'?1:e.key=='ArrowDown'?-1:0;if(d){e.preventDefault();const v=Math.max(min(),Math.min(max,(read()??min())+d*10));el.value=v;put(v);show();paint()}}}
+function match(i,j){const o=S.cans[i],want=real(j)*S.cans[j].z/real(i),same=twin(i,j)&&pics[i].clear==pics[j].clear;if(same){o.z0=S.cans[j].z0;o.y=S.cans[j].y}const z=o.z0*fence(i,want/o.z0*100)/100;o.z=z;return Math.abs(z-want)<.005}
 function center(i){const p=pics[i],o=S.cans[i],s=baseOf(p)*o.z;let a=1e9,e=-1e9;p.rows.forEach((q,y)=>{if(!q||(y/ROWS-.5)*p.height*s+o.y>0)return;a=Math.min(a,(q[0]/ROWS-.5)*p.width*s);e=Math.max(e,((q[1]+1)/ROWS-.5)*p.width*s)});if(a<e)o.x=-(a+e)/2*(o.flip?-1:1)}
-function auto(i){const j=live().map((_,j)=>j).filter(j=>j!=i&&pics[j]?.clear&&twin(i,j)&&pics[j].turn<pics[i].turn).sort((a,b)=>pics[a].turn-pics[b].turn)[0];if(j==null)seat(i);else{match(i,j);center(i)}return j}
+function auto(i){const j=live().map((_,j)=>j).filter(j=>j!=i&&pics[j]?.clear&&twin(i,j)&&pics[j].turn<pics[i].turn).sort((a,b)=>pics[a].turn-pics[b].turn)[0];if(j==null){seat(i);S.cans[i].z0=S.cans[i].z}else{match(i,j);center(i)}return j}
 function spread(i){let n=0,cut=0;live().forEach((_,j)=>{if(j==i||!pics[j])return;n++;if(!match(j,i))cut++});sync();paint();say(`이 캔의 이미지 크기를 다른 캔 ${n}개에도 적용했습니다.`+(cut?` ${cut}개는 조절할 수 있는 범위를 벗어나 최대한 가깝게 맞췄습니다.`:''))}
 function seat(i){const p=pics[i],o=S.cans[i],L=p.rows,N=ROWS;if(!L)return;const ys=L.flatMap((q,y)=>q?[y]:[]),y0=ys[0],bh=(ys[ys.length-1]+1-y0)/N*p.height,b=baseOf(p);let z=4,mid=0,top=0;
  for(;z>.2;z*=.98){const s=b*z;top=Math.max(-R-58,R-bh*s);const seen=[];for(const y of ys){const v=top+(y-y0)/N*p.height*s;if(v<=0)seen.push([L[y][0]/N*p.width*s,(L[y][1]+1)/N*p.width*s,v])}
@@ -275,7 +288,7 @@ function draw(c,k,final){
   if(popOn(i))popOut(c,i,pic);
   if(!pics[i]&&!final){c.fillStyle=con('#ffffff',L['r'+i])>=2.2?'#ffffff':'#3d3947';text(c,'이미지 넣기',CX,CY+10,'Noto Sans KR',19,{w:500})}
   c.fillStyle=own;
-  text(c,[{id:'name'+i}],575,305.5,F1,65,{max:400,tr:8});
+  text(c,[{id:'name'+i}],575,305.5,F1,65,{name:true,max:400,tr:8});
   text(c,[{id:'flavor'+i},(show('flavor'+i).trim()?' ':'')+'Flavored'],575.5,757.5,F2,32,{max:400,tr:.85});
   c.fillStyle=colOf('e'+i);if(o.showCredit)text(c,['©',{id:'credit'+i}],764,167,F2,13.64,{al:'right',max:370});
   c.fillStyle=L.ink;
@@ -295,10 +308,10 @@ const changed=()=>refresh();
 
 /* ---------- 입력 칸 ---------- */
 $('cans').innerHTML=`<div class="tabs" role="tablist" aria-label="수정할 캔">${DEF.cans.map((_,i)=>`<button role="tab" id="tab${i}" aria-controls="pan${i}" data-tab="${i}"></button>`).join('')}</div>`+['캔 1','캔 2','캔 3','캔 4'].map((t,i)=>`<section role="tabpanel" id="pan${i}" aria-labelledby="tab${i}"><h2>캐릭터 이미지</h2><div class="row"><button data-pick="${i}">이미지 넣기</button><button data-flip="${i}" hidden>좌우 반전</button><button data-del="${i}" hidden>이미지 빼기</button></div>
-<div id="zb${i}" hidden><label for="z${i}">이미지 크기</label><input type="range" id="z${i}" min="1" max="4" step="0.01"><label class="chk" id="pb${i}"><input type="checkbox" id="pop${i}"> 이미지 윗부분을 원 밖으로 꺼내기</label><button id="seat${i}" style="width:100%">자동 맞춤</button><button id="same${i}" style="width:100%;margin-top:8px">이 크기를 다른 캔에도 적용</button></div><label for="name${i}">이름</label><input type="text" id="name${i}" placeholder="${HINT['name'+i]}"><label for="flavor${i}">맛</label><div class="fix"><input type="text" id="flavor${i}" placeholder="${HINT['flavor'+i]}"><span>Flavored</span></div><div class="lb">용량</div><div class="fix"><input type="text" id="ml${i}" placeholder="${HINT['ml'+i]}" inputmode="decimal" aria-label="용량 ml"><span>ml</span><input type="text" id="kcal${i}" placeholder="${HINT['kcal'+i]}" inputmode="decimal" aria-label="열량 kcal"><span>kcal</span></div>${colRow(COLS.find(q=>q[0]=='b'+i),t+' ')}${colRow(COLS.find(q=>q[0]=='t'+i),t+' ')}${colRow(COLS.find(q=>q[0]=='r'+i),t+' ')}
+<div id="zb${i}" hidden><label for="zn${i}">이미지 크기</label><div class="rng"><input type="range" id="z${i}" min="20" max="400" step="1" aria-label="이미지 크기"><input type="text" id="zn${i}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="이미지 크기 숫자로 입력"><span>%</span></div><label class="chk" id="pb${i}"><input type="checkbox" id="pop${i}"> 이미지 윗부분을 원 밖으로 꺼내기</label><button id="seat${i}" style="width:100%">자동 맞춤</button><button id="same${i}" style="width:100%;margin-top:8px">이 크기를 다른 캔에도 적용</button></div><label for="name${i}">이름</label><input type="text" id="name${i}" placeholder="${HINT['name'+i]}"><label for="flavor${i}">맛</label><div class="fix"><input type="text" id="flavor${i}" placeholder="${HINT['flavor'+i]}"><span>Flavored</span></div><div class="lb">용량</div><div class="fix"><input type="text" id="ml${i}" placeholder="${HINT['ml'+i]}" inputmode="decimal" aria-label="용량 ml"><span>ml</span><input type="text" id="kcal${i}" placeholder="${HINT['kcal'+i]}" inputmode="decimal" aria-label="열량 kcal"><span>kcal</span></div>${colRow(COLS.find(q=>q[0]=='b'+i),t+' ')}${colRow(COLS.find(q=>q[0]=='t'+i),t+' ')}${colRow(COLS.find(q=>q[0]=='r'+i),t+' ')}
 <h2 class="sub">커미션 출처</h2><label class="chk"><input type="checkbox" id="showCredit${i}"> 캔에 출처 표시하기</label><div class="fix" id="creditBox${i}"><span>©</span><input type="text" id="credit${i}" placeholder="${HINT['credit'+i]}" aria-label="${t} 커미션 출처"></div>${colRow(COLS.find(q=>q[0]=='e'+i),t+' ')}
 <h2 class="sub">캔 바탕 이미지</h2><div class="row"><button data-pick="${i+MAX}">이미지 넣기</button><button data-del="${i+MAX}" hidden>이미지 빼기</button></div>
-<div id="zb${i+MAX}" hidden><label for="mode${i}">합성 방식</label><select id="mode${i}">${MODES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><label for="op${i}">불투명도 <output id="opv${i}"></output></label><input type="range" id="op${i}" min="0" max="100" step="1"><label for="z${i+MAX}">이미지 크기</label><input type="range" id="z${i+MAX}" min="0.2" max="4" step="0.01">
+<div id="zb${i+MAX}" hidden><label for="mode${i}">합성 방식</label><select id="mode${i}">${MODES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><label for="opn${i}">불투명도</label><div class="rng"><input type="range" id="op${i}" min="0" max="100" step="1" aria-label="불투명도"><input type="text" id="opn${i}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="불투명도 숫자로 입력"><span>%</span></div><label for="zn${i+MAX}">이미지 크기</label><div class="rng"><input type="range" id="z${i+MAX}" min="20" max="400" step="1" aria-label="바탕 이미지 크기"><input type="text" id="zn${i+MAX}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="바탕 이미지 크기 숫자로 입력"><span>%</span></div>
 <div id="tb${i}"><label class="chk"><input type="checkbox" id="tint${i}"> 이미지 색 바꾸기</label><div id="tr${i}">${colRow(['p'+i,'바꿀 색'],t+' 바탕 이미지 ')}</div></div><p id="tn${i}" class="note">투명한 배경의 PNG를 넣으면 이미지 색도 바꿀 수 있습니다.</p></div></section>`).join('');
 $('cols').innerHTML=COLS.slice(0,2).map(q=>colRow(q)).join('');$('decoBox').innerHTML=COLS.slice(2,6).map(q=>colRow(q)).join('');
 $('xs').innerHTML=pics.map((_,n)=>`<button class="x" data-del="${n}" aria-label="캔 ${n%MAX+1} ${n<MAX?'캐릭터':'바탕'} 이미지 삭제" title="이미지 삭제" hidden></button>`).join('');
@@ -307,11 +320,11 @@ function layout(){const n=S.n;DECO.forEach((d,i)=>$('r-'+d).hidden=i>=n);S.cans.
  cv.style.aspectRatio=W()+'/1000';document.documentElement.style.setProperty('--r',W()/1700);$('less').disabled=n<=2;$('more').disabled=n>=MAX;$('more').textContent=`＋ 인원 추가 (${n}/${MAX})`;if(open>=n)tab(n-1);fit()}
 function look(i){const v=$('view'),f=cv.clientWidth/W();v.scrollTo({left:(CX+i*DX)*f-v.clientWidth/2,behavior:'smooth'})} // 좁은 화면에서 그 캔이 보이게
 function people(n){stop();hov=null;S.n=n;sync();tab(n-1);look(n-1);refresh()}
-function sync(){layout();S.cans.forEach((o,i)=>{FIELDS.forEach(k=>$(k+i).value=o[k]);$('pop'+i).checked=o.pop;$('pb'+i).hidden=$('seat'+i).hidden=!pics[i]?.clear;$('seat'+i).disabled=S.lock;$('same'+i).disabled=S.lock||!live().some((_,j)=>j!=i&&pics[j]);$('showCredit'+i).checked=o.showCredit;$('creditBox'+i).hidden=$('r-e'+i).hidden=!o.showCredit;$('mode'+i).value=o.bg.mode;$('op'+i).value=Math.round(o.bg.op*100);$('opv'+i).textContent=Math.round(o.bg.op*100)+'%';const cl=!!pics[i+MAX]?.clear;$('tb'+i).hidden=!cl;$('tn'+i).hidden=cl;$('tint'+i).checked=o.bg.tint;$('tr'+i).hidden=!o.bg.tint;$('c-p'+i).value=o.bg.tc});$('lock').setAttribute('aria-pressed',S.lock);
- pics.forEach((p,n)=>{if(n<MAX)$('z'+n).min=p?.clear?.2:1;$('z'+n).value=obj(n).z;$('z'+n).disabled=S.lock;$('zb'+n).hidden=!p;document.querySelectorAll(`[data-flip="${n}"],[data-del="${n}"]:not(.x)`).forEach(b=>b.hidden=!p);document.querySelector(`[data-pick="${n}"]`).textContent=p?'이미지 바꾸기':'이미지 넣기'});
+function sync(){layout();S.cans.forEach((o,i)=>{FIELDS.forEach(k=>$(k+i).value=o[k]);$('pop'+i).checked=o.pop;$('pb'+i).hidden=$('seat'+i).hidden=!pics[i]?.clear;$('seat'+i).disabled=S.lock;$('same'+i).disabled=S.lock||!live().some((_,j)=>j!=i&&pics[j]);$('showCredit'+i).checked=o.showCredit;$('creditBox'+i).hidden=$('r-e'+i).hidden=!o.showCredit;$('mode'+i).value=o.bg.mode;showOp(i);const cl=!!pics[i+MAX]?.clear;$('tb'+i).hidden=!cl;$('tn'+i).hidden=cl;$('tint'+i).checked=o.bg.tint;$('tr'+i).hidden=!o.bg.tint;$('c-p'+i).value=o.bg.tc});$('lock').setAttribute('aria-pressed',S.lock);
+ pics.forEach((p,n)=>{showPct(n);$('z'+n).disabled=$('zn'+n).disabled=S.lock;$('zb'+n).hidden=!p;document.querySelectorAll(`[data-flip="${n}"],[data-del="${n}"]:not(.x)`).forEach(b=>b.hidden=!p);document.querySelector(`[data-pick="${n}"]`).textContent=p?'이미지 바꾸기':'이미지 넣기'});
  COLS.forEach(([k])=>{$('c-'+k).value=colOf(k)});$('grad').checked=S.grad;$('decoBox').hidden=S.grad}
-S.cans.forEach((_,i)=>{FIELDS.forEach(k=>$(k+i).oninput=e=>set(k+i,e.target.value));$('seat'+i).onclick=()=>{const j=auto(i);sync();paint();say(j==null?'머리 폭에 맞춰 자동으로 맞췄습니다.':'크기가 같은 '+$('tab'+j).textContent+'의 이미지에 맞췄습니다.')};$('same'+i).onclick=()=>spread(i);$('pop'+i).onchange=e=>{S.cans[i].pop=e.target.checked;paint()};$('showCredit'+i).onchange=e=>{S.cans[i].showCredit=e.target.checked;sync();changed()};$('mode'+i).onchange=e=>{S.cans[i].bg.mode=e.target.value;paint()};$('op'+i).oninput=e=>{S.cans[i].bg.op=e.target.value/100;$('opv'+i).textContent=e.target.value+'%';paint()}});
-pics.forEach((_,n)=>{$('z'+n).oninput=e=>{obj(n).z=+e.target.value;paint()}});
+S.cans.forEach((_,i)=>{FIELDS.forEach(k=>$(k+i).oninput=e=>set(k+i,e.target.value));$('seat'+i).onclick=()=>{const j=auto(i);sync();paint();say(j==null?'머리 폭에 맞춰 자동으로 맞췄습니다.':'크기가 같은 '+$('tab'+j).textContent+'의 이미지에 맞췄습니다.')};$('same'+i).onclick=()=>spread(i);$('pop'+i).onchange=e=>{S.cans[i].pop=e.target.checked;paint()};$('showCredit'+i).onchange=e=>{S.cans[i].showCredit=e.target.checked;sync();changed()};$('mode'+i).onchange=e=>{S.cans[i].bg.mode=e.target.value;paint()};$('op'+i).oninput=e=>{S.cans[i].bg.op=e.target.value/100;showOp(i);paint()};numeric($('opn'+i),()=>0,100,v=>S.cans[i].bg.op=v/100,()=>showOp(i))});
+pics.forEach((_,n)=>{$('z'+n).oninput=e=>{resize(n,+e.target.value);showPct(n);paint()};numeric($('zn'+n),()=>pmin(n),PMAX,v=>resize(n,v),()=>showPct(n))});
 function tab(i){open=i;for(const n of[0,1,2,3]){const on=n==i;$('pan'+n).hidden=!on;$('tab'+n).setAttribute('aria-selected',on);$('tab'+n).tabIndex=on?0:-1}}
 tab(0);document.querySelector('.tabs').onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const i=Math.max(0,Math.min(S.n-1,open+(e.key=='ArrowRight'?1:-1)));tab(i);look(i);$('tab'+i).focus()}};
 const bind=(k,put)=>$('c-'+k).oninput=e=>{put(e.target.value);paint()};
@@ -327,7 +340,7 @@ let at=0;const pick=i=>{at=i;$('pick').click()};
 $('pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)put(at,f)};
 const bmp=b=>new Promise((r,j)=>{const m=new Image(),u=typeof b=='string'?b:URL.createObjectURL(b);m.onload=()=>{r(m)};m.onerror=()=>{URL.revokeObjectURL(u);j()};m.src=u});
 async function put(i,f){try{const m=await bmp(f),k=Math.min(1,2400/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(m.src);const t=document.createElement('canvas');t.width=t.height=ROWS;const tg=t.getContext('2d');tg.drawImage(c,0,0,ROWS,ROWS);const px=tg.getImageData(0,0,ROWS,ROWS).data;let see=0;const rows=Array(ROWS).fill(null);for(let q=3;q<px.length;q+=4){if(px[q]<245)see++;if(px[q]>40){const x=(q>>2)%ROWS,y=(q>>2)/ROWS|0;const q0=rows[y];rows[y]=q0?[Math.min(q0[0],x),Math.max(q0[1],x)]:[x,x]}}c.clear=see>120;c.rows=rows.some(Boolean)?rows:null;c.turn=++turn;const nat=[m.naturalWidth,m.naturalHeight];pics[i]=c;
- const o=obj(i);Object.assign(o,{img:f,aid:null,x:0,y:0,z:1});if(i<MAX){o.flip=false;o.pop=true;o.nat=nat;if(c.clear&&c.rows)auto(i)}sync();paint();say((i<MAX?'원 안에서':'캔 바탕에서')+' 끌면 위치, 휠이나 슬라이더로 크기를 맞출 수 있습니다.');return true}catch{say('이 이미지는 열 수 없습니다. PNG나 JPG 파일을 선택해 주십시오.')}}
+ const o=obj(i);Object.assign(o,{img:f,aid:null,x:0,y:0,z:1,z0:1});if(i<MAX){o.flip=false;o.pop=true;o.nat=nat;if(c.clear&&c.rows)auto(i)}sync();paint();say((i<MAX?'원 안에서':'캔 바탕에서')+' 끌면 위치, 휠이나 슬라이더로 크기를 맞출 수 있습니다.');return true}catch{say('이 이미지는 열 수 없습니다. PNG나 JPG 파일을 선택해 주십시오.')}}
 document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
  if(d.tab){tab(+d.tab);look(+d.tab)}if(d.pick)pick(+d.pick);if(d.flip){const o=S.cans[d.flip],p=pics[d.flip];if(p?.clear)o.x=-o.x;o.flip=!o.flip;paint()}
  if(d.del){pics[d.del]=null;obj(+d.del).img=obj(+d.del).aid=null;sync();paint()}});
@@ -370,7 +383,7 @@ cv.onpointerleave=()=>{if(hov){hov=null;paint()}};
 cv.ondblclick=()=>{if(act)ed.select()};
 cv.onclick=e=>{if(ate){if(e.pointerType=='touch'||!act){const t=word(e);if(t)edit(t.q,t.x)}return}const i=spot(e);if(i>=0&&!pics[i]&&!moved)pick(i)};
 cv.addEventListener('touchstart',e=>{const i=grab(e.touches[0]);if(i>=0&&!S.lock&&!word(e.touches[0]))e.preventDefault()},{passive:false});
-cv.addEventListener('wheel',e=>{const i=grab(e);if(i<0||S.lock)return;e.preventDefault();const o=obj(i);o.z=Math.max(i<MAX&&!pics[i].clear?1:.2,Math.min(4,o.z*Math.exp(-e.deltaY*.0015)));paint();$('z'+i).value=o.z},{passive:false});
+cv.addEventListener('wheel',e=>{const i=grab(e);if(i<0||S.lock)return;e.preventDefault();const o=obj(i);resize(i,o.z/o.z0*100*Math.exp(-e.deltaY*.0015));paint();showPct(i)},{passive:false});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;const i=e.target==cv?spot(e):-1;if(i>=0){tab(i%MAX);put(i,f)}else say('이미지는 가운데 원이나 캔 바탕에 놓아 주십시오.')});
 
@@ -394,7 +407,8 @@ async function apply(v){const cans=v.cans.slice(0,MAX).map((o,i)=>{ // 예전 �
  if(n>2&&v.col&&!('deco3'in v.col)){const a=S.col.deco,b=S.col.deco2;for(let i=1;i<n;i++)S.col[DECO[i]]=mix(a,b,i/(n-1))} // 두 색만 있던 저장본은 보이던 색 그대로
  for(let i=0;i<MAX;i++)if(S.col['e'+i]==S.col['t'+i])S.col['e'+i]=null;
  pics.fill(null);let miss=0;
- await Promise.all(pics.map(async(_,n)=>{const o=obj(n),f=o.img;if(!f)return;const was={x:o.x,y:o.y,z:o.z,aid:o.aid||null};if(n<MAX){was.flip=o.flip;was.pop=o.pop;if(o.nat)was.nat=o.nat}if(await put(n,f)){Object.assign(o,was);pics[n].turn=n;}else{o.img=o.aid=null;miss++}}));
+ const kept=new Set(pics.map((_,n)=>n).filter(n=>{const c=v.cans[n%MAX];return c&&(n<MAX?c:c.bg)?.z0})); // 100% 기준이 저장된 이미지
+ await Promise.all(pics.map(async(_,n)=>{const o=obj(n),f=o.img;if(!f)return;const was={x:o.x,y:o.y,z:o.z,aid:o.aid||null};if(kept.has(n))was.z0=o.z0;if(n<MAX){was.flip=o.flip;was.pop=o.pop;if(o.nat)was.nat=o.nat}if(await put(n,f)){Object.assign(o,was);pics[n].turn=n;}else{o.img=o.aid=null;miss++}}));
  sync();refresh();return miss}
 
 /* ---------- 저장 · 불러오기: 계정 저장소, 쓸 수 없으면 이 브라우저 ---------- */
@@ -421,7 +435,7 @@ $('ld').onclick=async()=>{const ml=$('ml');$('md').classList.add('on');$('mx').f
  try{(await idb('readonly',s=>s.getAll())).forEach(d=>rows.push({id:d.id,d}))}catch{}
  rows.sort((a,b)=>(b.d.ts||0)-(a.d.ts||0));ml.textContent=bad?'계정에 저장한 목록을 불러오지 못했습니다: '+bad:rows.length?'':'저장한 페어틀이 없습니다.';
  for(const w of rows){const it=document.createElement('div'),mk=(t,k,x)=>{const e=document.createElement(t);e.className=k;e.textContent=x;it.append(e);return e};it.className='it';
-  mk('span','nm',w.d.name||'(이름 없음)');const t=new Date(w.d.ts||0);mk('span','dt',`${t.getFullYear()}.${t.getMonth()+1}.${t.getDate()}${w.c?'':' · 이 브라우저'}`);
+  mk('span','nm',w.d.name||'(이름 없음)');const t=new Date(w.d.ts||0);mk('span','dt',`${t.getFullYear()}.${t.getMonth()+1}.${t.getDate()}`);
   mk('button','go','불러오기').onclick=async()=>{shut();say('불러오는 중입니다.');try{const v=structuredClone(w.d);if(w.c)for(const c of v.cans)for(const o of[c,c.bg])o.img=o.aid?'/_blob/'+o.aid:null;
     const miss=await apply(v);say(`「${w.d.name}」 불러왔습니다.`+(miss?` 이미지 ${miss}개는 열지 못했습니다.`:''))}catch(e){say('불러오지 못했습니다: '+why(e))}};
   const x=mk('button','','삭제');let arm=0;x.onclick=async()=>{if(!arm){x.textContent='한 번 더 누르면 삭제됩니다';x.className='arm';arm=setTimeout(()=>{arm=0;x.textContent='삭제';x.className=''},3000);return}
