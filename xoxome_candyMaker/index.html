@@ -176,7 +176,7 @@ const $=i=>document.getElementById(i),cv=$('cv');
 const MAX=4; // 깡통 칸은 항상 4개를 두고 S.n개만 보여 줌
 const DEF={
  n:2,cans:[0,1,2,3].map(()=>({name:'',flavor:'',credit:'',showCredit:true,icon:true,img:null,x:0,y:0,z:1,z0:1,flip:false,pop:true,bg:{img:null,x:0,y:0,z:1,z0:1}})),
- col:{...Object.fromEntries([0,1,2,3].flatMap(i=>[['b'+i,'#8b8b8b'],['r'+i,'#3d3947'],['t'+i,'#ffffff'],['p'+i,'#ececec'],['e'+i,null]])),ink:'#2a2634',bg:'#ffffff',deco:'#5f5f5f',deco2:'#5f5f5f',deco3:null,deco4:null},grad:true,lock:false};
+ col:{...Object.fromEntries([0,1,2,3].flatMap(i=>[['b'+i,'#8b8b8b'],['r'+i,'#3d3947'],['t'+i,'#ffffff'],['p'+i,'#ececec'],['e'+i,null]])),ink:'#3d3947',bg:'#ffffff',deco:'#5f5f5f',deco2:'#5f5f5f',deco3:null,deco4:null},grad:true,lock:false};
 // 칸이 비어 있을 때 보이는 예시 문구 (placeholder)
 const HINT={};for(const i of[0,1,2,3])Object.assign(HINT,{['name'+i]:'なまえ',['flavor'+i]:'のみもの',['credit'+i]:'커미션 출처'});
 const FOOT='DESIGNED BY XOXOME',F1='NicoMoji',F3='PopRumCute',F4='OwnglyphPDH',KR='Noto Sans KR';
@@ -199,7 +199,7 @@ const LIDT=P('M436.5 105.7L66 105.7C59 105.7 55.7 109 55.7 113.5C55.7 119 61 122
 const LIDB=P('M436.5 893.7L74 893.7C61 893.7 55.7 897 55.7 902.5C55.7 907 59 910.3 66 910.3L436.5 910.3L807 910.3C814 910.3 817.3 907 817.3 902.5C817.3 897 812 893.7 799 893.7L436.5 893.7Z');
 const INK=P('M436.5 95.3L70 95.3C54 95.3 45.3 102 45.3 113.5C45.3 122 48 128 51 135.5C54.3 144.5 55.8 155 55.8 168L55.8 848L55.8 884.7C49.5 887.5 45.3 894 45.3 902.5C45.3 914 54 920.7 70 920.7L436.5 920.7L803 920.7C819 920.7 827.7 914 827.7 902.5C827.7 894 825 888 822 880.5C818.7 871.5 817.2 861 817.2 848L817.2 168L817.2 131.3C823.5 128.5 827.7 122 827.7 113.5C827.7 102 819 95.3 803 95.3L436.5 95.3Z');
 // 깡통 하나의 좌표를 SC배로 줄여 놓음. 깡통끼리의 간격은 DX
-const SC=.86,DX=730,OX=109.6,OY=65.1,CX=436.5,CY=546.8,R=224.3,IX=167,IY=346,TOP=133.5,SIDEW=369;
+const SC=.817,DX=694.7,OX=146.05,OY=86.96,CX=436.5,CY=546.8,R=224.3,IX=167,IY=346,TOP=133.5,SIDEW=369;
 const ICON=c=>{c.save();c.translate(167,346);c.lineWidth=1.9;c.strokeStyle='#7d7d7d';c.lineJoin='round';c.lineCap='round';
  const b=P('M-12.4 -24.5Q-14.3 -20 -14.3 -14V15Q-14.3 23 -10.5 26Q0 31.5 10.5 26Q14.3 23 14.3 15V-14Q14.3 -20 12.4 -24.5Z');c.fillStyle='#dfdfdf';c.fill(b);
  c.save();c.clip(b);c.fillStyle='#f5f5f5';c.fill(P('M-15 -3.5L15 5.5V15.5L-15 6.5Z'));c.fill(P('M-13 21Q0 27.5 13 21V32H-13Z'));c.stroke(P('M-15 -3.5L15 5.5M-15 6.5L15 15.5M-14 21Q0 27.5 14 21M-14 -14.5Q0 -5.5 14 -14.5'));c.restore();c.stroke(b);
@@ -330,7 +330,7 @@ function draw(c,k,final){
   c.fillStyle=colOf('e'+i);if(o.showCredit)text(c,['© ',{id:'credit'+i}],76,720,F4,13,{al:'left',px:20,max:200});
   text(c,[{id:'name'+i}],CX,298,F1,136,{name:true,max:690,tr:58,px:217.5,line:L.ink,lw:5.6,fill:(q,n)=>q==n-1?G:T});
   candy(c,G,D,T);c.restore()});
- c.fillStyle=onBg(L.ink,L.bg);text(c,FOOT,wd/2,931.4,KR,11,{w:500,px:15,max:1400});
+ c.fillStyle=onBg(L.ink,L.bg);text(c,FOOT,wd/2,922.1,KR,11,{w:500,px:15,max:1400});
 }
 // 긴 맛 이름은 두 줄로: 띄어쓰기 > 낱말 경계 > 두 줄 길이가 비슷한 곳 순서로 나눔
 const words=window.Intl?.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null,NOHEAD=/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー〜、。,.!?!?」』)\)々・゛゜]/,NOTAIL=/[「『(\(]$/;
