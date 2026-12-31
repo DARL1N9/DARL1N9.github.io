@@ -229,7 +229,7 @@ function mark(c,id,x0,x1,y,h,pts,ln={}){ // 수정할 수 있는 글자의 위�
   if(a!=b){const u=Math.max(a,A),v=Math.min(b,B);if(u<v){c.globalAlpha=.3;c.fillRect(at(u),top,at(v)-at(u),bot-top)}}else if(blink&&(!ln.of||a>=ln.lo&&a<ln.hi))c.fillRect(at(a)-px,top,2*px,bot-top)}
  c.restore()}
 // parts: 고정 글자는 문자열, 고칠 수 있는 글자는 {id}
-function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,name=false,px=0,line=null,lw=0,fill=null}={}){
+function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,name=false,px=0,line=null,lw=0,fill=null,halo=null}={}){
  if(!Array.isArray(parts))parts=[parts];
  const list=parts.map(p=>typeof p=='string'?{s:p}:{s:p.s??show(p.id),id:p.id,from:p.from||0,ln:p.ln}),s=list.map(p=>p.s).join('');
  let z=px||fsize(c,fam,h);const ch=split(s);let pos;
@@ -243,6 +243,7 @@ function text(c,parts,x,y,fam,h,{max=1e4,al='center',tr=0,w=400,name=false,px=0,
  let u=0;for(const p of list){if(p.id){const pts=[];off.forEach((o,i)=>{if(o>=u&&o<=u+p.s.length)pts.push([o-u+p.from,x0+pos[i]-(tr&&i&&i==ch.length?tr:0)])});if(pts.length)mark(c,p.id,pts[0][1],pts[pts.length-1][1],y,h,pts,p.ln)}u+=p.s.length}
  const ids=list.filter(p=>p.id),ghost=!fin&&act&&ids.length==1&&ids[0].id==act.id&&!get(act.id);if(ghost)c.globalAlpha=.45;
  if(line){c.strokeStyle=line;c.lineWidth=2*lw*Math.sqrt(z/px);c.lineJoin='round';ch.forEach((q,i)=>c.strokeText(q,x0+pos[i],by));ch.forEach((q,i)=>{c.fillStyle=fill(i,ch.length);c.fillText(q,x0+pos[i],by)});c.globalAlpha=1;return}
+ if(halo){c.save();c.strokeStyle=halo;c.lineWidth=5;c.lineJoin='round';c.strokeText(s,x0,by);c.restore()} // 뒤의 점선과 떨어져 보이게
  if(!tr)c.fillText(s,x0,by);else ch.forEach((q,i)=>c.fillText(q,x0+pos[i],by));
  c.globalAlpha=1;
 }
@@ -335,7 +336,7 @@ function draw(c,k,final){
   c.fillStyle=colOf('e'+i);if(o.showCredit)text(c,['© ',{id:'credit'+i}],76,720,F4,13,{al:'left',px:20,max:200});
   text(c,[{id:'name'+i}],CX,298,F1,136,{name:true,max:690,tr:58,px:217.5,line:L.ink,lw:5.6,fill:(q,n)=>q==n-1?G:T});
   candy(c,G,D,T);c.restore()});
- c.fillStyle=onBg(L.ink,L.bg);text(c,FOOT,wd/2,922.1,KR,11,{w:500,px:15,max:1400});
+ c.fillStyle=onBg('#5f5f5f',L.bg);text(c,FOOT,wd/2,921.4,'Titillium Web',9.6,{w:700,max:1400,halo:bare?null:L.bg});
 }
 // 긴 맛 이름은 두 줄로: 띄어쓰기 > 낱말 경계 > 두 줄 길이가 비슷한 곳 순서로 나눔
 const words=window.Intl?.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null,NOHEAD=/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー〜、。,.!?!?」』)\)々・゛゜]/,NOTAIL=/[「『(\(]$/;
@@ -355,7 +356,7 @@ function candy(c,G,D,T){const s=[...'キャンディ'],x=[95.3,248.6,376.3,523.3
 let raf=0;const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;draw(cv.getContext('2d'),cv.width/W());place();crosses()})};
 function fit(){const w=Math.min(3400,Math.max(850,Math.round(cv.clientWidth*(devicePixelRatio||1))));const h=Math.round(w*1000/W());if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=Math.round(w*1000/W())}paint()}
 const fonts=()=>{const nm=live().map((_,i)=>show('name'+i)+show('flavor'+i)).join('')+'キャンディ味E',rest=live().map((_,i)=>show('credit'+i)).join('')+FOOT;
- return Promise.allSettled([document.fonts.load(`40px "${F1}"`,nm),document.fonts.load(`40px "${F3}"`,nm),document.fonts.load(`40px "${KR}"`,nm),document.fonts.load(`40px "${F4}"`,rest+'©'),document.fonts.load(`40px "${KR}"`,rest+'©'),document.fonts.load(`500 40px "${KR}"`,rest+'이미지 넣기E')])};
+ return Promise.allSettled([document.fonts.load(`40px "${F1}"`,nm),document.fonts.load(`40px "${F3}"`,nm),document.fonts.load(`40px "${KR}"`,nm),document.fonts.load('700 40px "Titillium Web"',FOOT+'E'),document.fonts.load(`40px "${F4}"`,rest+'©'),document.fonts.load(`40px "${KR}"`,rest+'©'),document.fonts.load(`500 40px "${KR}"`,rest+'이미지 넣기E')])};
 const refresh=()=>{paint();fonts().then(()=>{for(const k in cap)delete cap[k];paint()})};
 
 const changed=()=>refresh();
